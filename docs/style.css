@@ -67,7 +67,9 @@ h2 { font-size: clamp(39px, 5vw, 72px); line-height: 1.08; font-weight: 510; let
 .footer .brand { font-size: 20px; }
 @media (max-width: 720px) {
   .nav { height: 65px; }
-  .hero { padding-block: 38px; }
+  .hero { padding-block: 32px 38px; }
+  .hero-lockup { width: min(100%, 440px); grid-template-columns: 1fr; margin-block: 8px 16px; }
+  .hero-lockup h1 { grid-column: 1; grid-row: 2; justify-self: center; margin: 0; font-size: clamp(64px, 18vw, 88px); }
   .feature-pair,.play,.os-grid { grid-template-columns: 1fr; }
   .feature-pair { gap: 32px; }
   .play { gap: 18px; }
