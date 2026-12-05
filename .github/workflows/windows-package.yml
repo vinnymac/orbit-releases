@@ -1,0 +1,55 @@
+name: Check Windows package
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Orbit release tag
+        required: true
+        default: v0.1.0
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - name: Download release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ($env:RELEASE_TAG -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Invalid release tag' }
+          gh release download $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY -p Orbit-Windows-x64.zip -p SHA256SUMS -p SHA256SUMS.sig
+      - name: Verify signature and archive
+        shell: node {0}
+        run: |
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
+          const assert = require('node:assert/strict');
+          const manifest = fs.readFileSync('SHA256SUMS');
+          const key = '-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA7vO48gbgw43aJxFz+Hzkfql6LdkRGQIkSkSIYW3ca74=\n-----END PUBLIC KEY-----';
+          const message = Buffer.concat([Buffer.from('orbit-release-v1\n' + process.env.RELEASE_TAG + '\n'), manifest]);
+          assert(crypto.verify(null, message, key, Buffer.from(fs.readFileSync('SHA256SUMS.sig','utf8').trim(), 'base64')), 'Invalid signature');
+          const hashes = [...manifest.toString().matchAll(/^([a-f0-9]{64})  Orbit-Windows-x64\.zip\r?$/gm)];
+          assert.equal(hashes.length, 1);
+          assert.equal(crypto.createHash('sha256').update(fs.readFileSync('Orbit-Windows-x64.zip')).digest('hex'), hashes[0][1]);
+      - name: Launch verified package
+        run: |
+          Expand-Archive Orbit-Windows-x64.zip -DestinationPath package
+          $apps = @(Get-ChildItem package -Recurse -File -Filter Orbit.exe)
+          if ($apps.Count -ne 1) { throw 'Expected one Orbit executable' }
+          $version = $apps[0].VersionInfo.ProductVersion
+          if ($version -ne $env:RELEASE_TAG.Substring(1)) { throw "Unexpected product version $version" }
+          $app = Start-Process $apps[0].FullName -PassThru
+          try {
+            foreach ($i in 1..60) {
+              Start-Sleep -Seconds 1
+              $app.Refresh()
+              if ($app.HasExited) { throw "Orbit exited with code $($app.ExitCode)" }
+              if ($app.MainWindowHandle -ne 0) { return }
+            }
+            throw 'Orbit did not open a window within 60 seconds'
+          } finally {
+            if (!$app.HasExited) { Stop-Process -Id $app.Id -Force }
+          }
