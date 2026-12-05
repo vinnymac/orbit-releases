@@ -1,7 +1,9 @@
 (() => {
   'use strict';
   const canvas = document.getElementById('orbit-hero');
-  const ctx = canvas?.getContext('2d');
+  const homeContext = canvas?.getContext('2d');
+  let ctx = homeContext;
+  let overlay;
   if (!ctx) return;
 
   const tau = Math.PI * 2;
@@ -58,10 +60,38 @@
   sphere.onload = () => draw();
   sphere.src = 'images/planet.webp';
 
+  function expand() {
+    if (overlay) return;
+    overlay = document.createElement('canvas');
+    overlay.className = 'orbit-drag-layer';
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.append(overlay);
+    ctx = overlay.getContext('2d');
+    canvas.style.opacity = '0';
+    draw();
+  }
+
+  function collapse() {
+    if (!overlay) return;
+    overlay.remove();
+    overlay = undefined;
+    ctx = homeContext;
+    canvas.style.opacity = '';
+  }
+
   function draw() {
+    let originX = width/2, originY = height/2;
+    if (overlay) {
+      const rect = canvas.getBoundingClientRect();
+      originX += rect.left;
+      originY += rect.top;
+      const w = Math.round(overlay.clientWidth*dpr), h = Math.round(overlay.clientHeight*dpr);
+      if (overlay.width !== w) overlay.width = w;
+      if (overlay.height !== h) overlay.height = h;
+    }
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    ctx.clearRect(0,0,width,height);
-    ctx.translate(width/2,height/2);
+    ctx.clearRect(0,0,ctx.canvas.width/dpr,ctx.canvas.height/dpr);
+    ctx.translate(originX,originY);
     ctx.scale(scale,scale);
     // Sparse registration marks keep the silhouette readable against the page.
     ctx.strokeStyle = 'rgba(169,155,218,.27)'; ctx.lineWidth = 0.85;
@@ -122,6 +152,7 @@
     const dt = Math.min(0.032,(now-last)/1000 || 1/60);
     last = now;
     const a = spring(ring,dt), b = spring(planet,dt);
+    if (!a && !b && !drag && !keyHeld) collapse();
     draw();
     if (a || b) frame = requestAnimationFrame(animate);
   }
@@ -174,6 +205,7 @@
     startDrag(e,h,x,y);
   });
   function startDrag(e,h,x,y) {
+    expand();
     keyHeld=false; keyPart=h.part;
     if (h.part === ring) bend=h.t;
     drag={id:e.pointerId,part:h.part,x:x-h.part.x,y:y-h.part.y,time:e.timeStamp};
@@ -189,7 +221,7 @@
     }
     if (e.pointerId !== drag.id) return;
     const p = drag.part;
-    const dx = clamp(x-drag.x,width/scale*0.45), dy = clamp(y-drag.y,height/scale*0.45);
+    const dx = x-drag.x, dy = y-drag.y;
     const dt = Math.max(0.01,(e.timeStamp-drag.time)/1000);
     p.vx=clamp((dx-p.x)/dt,430); p.vy=clamp((dy-p.y)/dt,430);
     p.x=dx; p.y=dy; drag.time=e.timeStamp;
@@ -212,7 +244,7 @@
       e.preventDefault();
       if (!e.repeat) { keyHeld=false; keyPart=keyPart===planet?ring:planet; wake(); }
     } else if (Object.hasOwn(directions,e.key)) {
-      e.preventDefault(); keyHeld=true;
+      e.preventDefault(); expand(); keyHeld=true;
       const [x,y]=directions[e.key]; keyPart.x=clamp(keyPart.x+x*19,128); keyPart.y=clamp(keyPart.y+y*19,102);
       keyPart.vx=keyPart.vy=0; draw();
     } else if(e.key==='Escape') { keyHeld=false; wake(); }
