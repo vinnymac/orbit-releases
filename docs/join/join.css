@@ -7,3 +7,10 @@
 .join input:focus-visible { outline: 2px solid var(--lilac); }
 .join .button { border: none; cursor: pointer; margin-top: 1rem; }
 .join #status { overflow-wrap: anywhere; }
+#call:not([hidden]) { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; background: var(--base); }
+.call-bar { display: flex; align-items: center; gap: 14px; padding: .5rem 1rem; font-size: .875rem; flex-wrap: wrap; }
+.call-bar span { flex: 1; overflow-wrap: anywhere; }
+.call-bar strong { margin-left: .5rem; color: var(--muted); }
+.call-bar a { text-decoration: underline; }
+.call-bar button { font: inherit; color: inherit; background: #282431; border: 1px solid var(--line); border-radius: .5rem; padding: .4rem .65rem; cursor: pointer; }
+#call iframe { flex: 1; min-height: 0; width: 100%; border: 0; }
