@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "Orbit · Private video rooms",
+  "short_name": "Orbit",
+  "description": "Private video calls on your LAN or VPN. Download the desktop beta.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#111018",
+  "theme_color": "#111018",
+  "icons": [
+    { "src": "/icons/orbit-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/orbit-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -51,34 +51,12 @@
     }
   }
 
-  // Bake the globe's fine surface texture once. The canvas only repaints on interaction.
-  const sphere = document.createElement('canvas');
-  sphere.width = sphere.height = 460;
-  const globe = sphere.getContext('2d');
-  globe.scale(2.5,2.5);
-  globe.translate(92,92);
-  globe.beginPath(); globe.arc(0,0,radius,0,tau); globe.clip();
-  const light = globe.createRadialGradient(-37,-49,0,11,10,112);
-  for (const [at,color] of [[0,'#eee6ff'],[0.29,'#cfc0fd'],[0.54,'#aa97df'],[0.72,'#8272b8'],[0.91,'#4c436d'],[1,'#343246']]) light.addColorStop(at,color);
-  globe.fillStyle = light; globe.fillRect(-92,-92,184,184);
-  let seed = 3092;
-  function noise() { seed = (Math.imul(seed,1664525) + 1013904223) >>> 0; return seed / 4294967296; }
-  globe.rotate(-0.42);
-  for (let row = -105; row < 108; row += 0.8) {
-    globe.beginPath();
-    const strength = Math.sin(row * 0.11 + Math.sin(row * 0.045)) * 0.5 + 0.5;
-    for (let x = -98; x <= 98; x += 2) {
-      const y = row + Math.sin(x / 49 + row / 37) * 4 + x * x / 680;
-      if (x === -98) globe.moveTo(x,y); else globe.lineTo(x,y);
-    }
-    globe.strokeStyle = 'rgba(250,235,255,' + (0.015 + 0.12 * strength * noise()) + ')';
-    globe.lineWidth = 0.7 + noise(); globe.stroke();
-  }
-  for (let i = 0; i < 27000; i++) {
-    const v = noise();
-    globe.fillStyle = v < 0.5 ? 'rgba(255,250,255,.16)' : 'rgba(34,28,51,.14)';
-    globe.fillRect(noise()*180-90,noise()*180-90,0.42,0.48);
-  }
+  // Paint immediately; add the baked surface detail once the small texture is decoded.
+  const sphere = new Image();
+  sphere.decoding = 'async';
+  sphere.fetchPriority = 'low';
+  sphere.onload = () => draw();
+  sphere.src = 'images/planet.webp';
 
   function draw() {
     ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -98,22 +76,32 @@
     ctx.restore();
     annulus(Math.PI,tau,false);
     annulus(Math.PI,tau,true);
-    ctx.drawImage(sphere,planet.x-92,planet.y-92,184,184);
+    if (sphere.complete && sphere.naturalWidth) {
+      ctx.drawImage(sphere,planet.x-92,planet.y-92,184,184);
+    } else {
+      const light = ctx.createRadialGradient(planet.x-37,planet.y-49,0,planet.x+11,planet.y+10,112);
+      light.addColorStop(0,'#eee6ff');
+      light.addColorStop(.55,'#aa97df');
+      light.addColorStop(1,'#343246');
+      ctx.fillStyle = light;
+      ctx.beginPath(); ctx.arc(planet.x,planet.y,radius,0,tau); ctx.fill();
+    }
     annulus(0,Math.PI,false);
     annulus(0,Math.PI,true);
   }
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
+    const density = Math.min(2,devicePixelRatio || 1);
+    if (width === rect.width && height === rect.height && dpr === density) return;
     width = rect.width; height = rect.height;
     if (!width || !height) return;
-    dpr = Math.min(2,devicePixelRatio || 1);
+    dpr = density;
     canvas.width = Math.round(width*dpr); canvas.height = Math.round(height*dpr);
     scale = Math.min(width/485,height/335);
     draw();
   }
   new ResizeObserver(resize).observe(canvas);
-  resize();
 
   function spring(part,dt) {
     if (drag?.part === part || (keyHeld && part === keyPart)) return false;
