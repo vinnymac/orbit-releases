@@ -88,8 +88,8 @@
       return;
     }
     // Safari and Firefox can identify Apple silicon as Intel in their UA.
-    // Only use an explicit ARM identifier on a Mac. Otherwise show the chooser.
-    if (isMac) return /arm64|aarch64/i.test(platform + ' ' + ua) ? 'macOS-arm64' : undefined;
+    // Default to Apple silicon when the chip is hidden; Intel is in the menu.
+    if (isMac) return 'macOS-arm64';
     if (/arm|aarch/i.test(platform + ' ' + ua)) return;
     if (/x86_64|amd64|x64|win64|wow64/i.test(platform + ' ' + ua)) return os + '-x64';
   }
@@ -105,7 +105,7 @@
     const archive = archives.get(id);
     if (!archive) return;
     primary.href = archive.href;
-    primary.textContent = 'Download for ' + id.split('-')[0];
+    primary.textContent = 'Download for ' + (id.startsWith('macOS-') ? archive.textContent : id.split('-')[0]);
     primary.setAttribute('aria-label', 'Download Orbit for ' + archive.textContent);
   });
 })();
