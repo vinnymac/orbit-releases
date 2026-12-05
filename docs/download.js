@@ -44,8 +44,8 @@
   document.addEventListener('click', event => {
     if (!split.contains(event.target) || options.contains(event.target)) disclose(false);
   });
-  split.addEventListener('focusout', event => {
-    if (!split.contains(event.relatedTarget)) disclose(false);
+  document.addEventListener('focusin', event => {
+    if (!split.contains(event.target)) disclose(false);
   });
   split.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !options.hidden) {
@@ -55,11 +55,20 @@
   });
 
   // Desktop-mode iPads can report a Mac platform. Orbit ships desktop archives.
+  const hints = navigator.userAgentData;
+  const ua = navigator.userAgent;
+  const mobile = hints?.mobile || /Android|iPhone|iPad|iPod/i.test(ua) ||
+    (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+  if (mobile) {
+    const status = document.createElement('span');
+    status.className = primary.className;
+    status.textContent = 'Not supported yet';
+    primary.replaceWith(status);
+    return;
+  }
+
   async function detectBuild() {
-    const hints = navigator.userAgentData;
-    const ua = navigator.userAgent;
-    if (hints?.mobile || /Android|iPhone|iPad|iPod|CrOS/i.test(ua) ||
-        (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)) return;
+    if (/CrOS/i.test(ua)) return;
     let cpu;
     try {
       cpu = await hints?.getHighEntropyValues?.(['architecture', 'bitness']);
