@@ -133,6 +133,23 @@
     return [(event.clientX-rect.left-width/2)/scale,(event.clientY-rect.top-height/2)/scale];
   }
   function hit(x,y) {
+    const onPlanet = Math.hypot(x-planet.x,y-planet.y) <= radius;
+    // Trace the same faces as the renderer, skipping the rear half behind the planet.
+    ctx.save();
+    ctx.resetTransform();
+    let onRing = false;
+    for (const from of onPlanet ? [0] : [0,Math.PI]) {
+      for (const surface of [true,false]) {
+        ctx.beginPath();
+        trace(from,from+Math.PI,208,0,true);
+        trace(from+Math.PI,from,surface ? 169 : 208,surface ? 0 : 5,false);
+        ctx.closePath();
+        if (ctx.isPointInPath(x,y)) { onRing = true; break; }
+      }
+      if (onRing) break;
+    }
+    ctx.restore();
+    if (!onRing) return onPlanet ? {part:planet} : null;
     let best = Infinity, tBest = 0;
     for(let i=0;i<96;i++) {
       const t = i*tau/96;
@@ -140,21 +157,20 @@
       const d = Math.hypot(x-a,y-b);
       if(d < best) { best=d; tBest=t; }
     }
-    const onPlanet = Math.hypot(x-planet.x,y-planet.y) <= radius+3;
-    if(best < 24 && (Math.sin(tBest)>0 || !onPlanet)) return {part:ring,t:tBest};
-    if(onPlanet) return {part:planet};
-    return null;
+    return {part:ring,t:tBest};
   }
   function clamp(value,max) { return Math.max(-max, Math.min(max,value)); }
-  let pendingTouch;
+  // A canvas has one CSS touch-action region. Cancel native panning only
+  // for gestures that begin on a painted object; the gaps keep native scroll.
+  canvas.addEventListener('touchstart', event => {
+    if (drag || Array.from(event.changedTouches).some(touch => hit(...position(touch)))) {
+      event.preventDefault();
+    }
+  }, {passive:false});
   canvas.addEventListener('pointerdown', e => {
     if (drag || !e.isPrimary || e.button !== 0) return;
     const [x,y] = position(e), h = hit(x,y);
     if (!h) return;
-    if (e.pointerType === 'touch') {
-      pendingTouch = { id: e.pointerId, h, x, y, clientX: e.clientX, clientY: e.clientY };
-      return;
-    }
     startDrag(e,h,x,y);
   });
   function startDrag(e,h,x,y) {
@@ -166,15 +182,6 @@
     canvas.style.cursor='grabbing';
   }
   canvas.addEventListener('pointermove', e => {
-    if (pendingTouch?.id === e.pointerId) {
-      const touch = pendingTouch;
-      const horizontal = Math.abs(e.clientX - touch.clientX);
-      const vertical = Math.abs(e.clientY - touch.clientY);
-      if (Math.max(horizontal, vertical) < 8) return;
-      pendingTouch = null;
-      if (vertical >= horizontal) return;
-      startDrag(e,touch.h,touch.x,touch.y);
-    }
     const [x,y]=position(e);
     if (!drag) {
       if (e.pointerType !== 'touch') canvas.style.cursor=hit(x,y) ? 'grab' : '';
@@ -188,8 +195,8 @@
     p.x=dx; p.y=dy; drag.time=e.timeStamp;
     draw();
   });
+  canvas.addEventListener('wheel', e => { if (drag) e.preventDefault(); }, {passive:false});
   function release(e) {
-    if (pendingTouch?.id === e.pointerId) pendingTouch = null;
     if (!drag || drag.id !== e.pointerId) return;
     if (e.timeStamp-drag.time>80) drag.part.vx=drag.part.vy=0;
     drag=null;
