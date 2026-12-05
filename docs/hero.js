@@ -9,7 +9,7 @@
   const tau = Math.PI * 2;
   let tilt = -0.54;
   let cos = Math.cos(tilt), sin = Math.sin(tilt);
-  let phase = 0;
+  let phase = 0.65;
   const radius = 86;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const makeSpring = () => ({ x: 0, y: 0, vx: 0, vy: 0 });
@@ -25,8 +25,9 @@
   }
 
   function trace(from, to, outer, lower, move) {
-    for (let i = 0; i <= 100; i++) {
-      const p = point(from + (to - from) * i / 100, outer, lower);
+    const steps = Math.max(1,Math.ceil(Math.abs(to-from)*100/Math.PI));
+    for (let i = 0; i <= steps; i++) {
+      const p = point(from + (to - from) * i / steps, outer, lower);
       if (!i && move) ctx.moveTo(...p);
       else ctx.lineTo(...p);
     }
@@ -50,6 +51,18 @@
     for (const [r, color] of [[169,'#eddeff'],[174,'#8373b2'],[180,'#c4b5f4'],[187,'#9b89ca'],[196,'#c0afe6'],[204,'#a89ad5'],[208,'#f0dcff']]) {
       ctx.beginPath(); trace(from,to,r,0,true);
       ctx.strokeStyle = color; ctx.lineWidth = r === 208 ? 1.4 : 0.8; ctx.stroke();
+    }
+    // A tapered glint travels along the grooves, behind the globe on the far side.
+    const arc = .52;
+    for (const center of [phase - tau, phase, phase + tau]) {
+      const start = Math.max(from,center - arc), end = Math.min(to,center + arc);
+      if (start >= end) continue;
+      for (let i=0;i<16;i++) {
+        const a = start+(end-start)*i/16, b = start+(end-start)*(i+1)/16;
+        const glow = (1+Math.cos(((a+b)/2-center)*Math.PI/arc))/2;
+        ctx.beginPath(); trace(a,b,199,0,true); trace(b,a,178,0,false); ctx.closePath();
+        ctx.fillStyle = 'rgba(255,245,255,' + (.62*glow) + ')'; ctx.fill();
+      }
     }
   }
 
@@ -127,8 +140,26 @@
     if (sphere.complete && sphere.naturalWidth) {
       ctx.save();
       ctx.translate(planet.x,planet.y);
-      ctx.rotate(.095*Math.sin(phase));
+      ctx.rotate(.06*Math.sin(phase));
       ctx.drawImage(sphere,-92,-92,184,184);
+      // Project two cloud streaks onto the facing hemisphere. Each narrows
+      // and disappears at the limb while the light on the globe stays steady.
+      ctx.rotate(-.28);
+      for (const [latitude,offset,length] of [[-.22,0,.56],[.31,2.7,.44]]) {
+        const longitude = phase + offset;
+        const facing = Math.cos(longitude);
+        if (facing <= 0) continue;
+        const orbitRadius = radius*Math.sqrt(1-latitude*latitude);
+        const x = orbitRadius*Math.sin(longitude), y = radius*latitude;
+        ctx.beginPath();
+        ctx.ellipse(x,y,orbitRadius*length*.5*facing,3.2,-.03,0,tau);
+        ctx.fillStyle = 'rgba(89,63,139,' + (.36*facing) + ')';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(x-2*facing,y-1,orbitRadius*length*.38*facing,1.3,-.03,0,tau);
+        ctx.fillStyle = 'rgba(250,235,255,' + (.62*facing) + ')';
+        ctx.fill();
+      }
       ctx.restore();
     } else {
       const light = ctx.createRadialGradient(planet.x-37,planet.y-49,0,planet.x+11,planet.y+10,112);
@@ -163,7 +194,7 @@
     if (reduced.matches || document.hidden || !inView) return;
     ambientTimer = setInterval(() => {
       if (overlay) return;
-      phase = (phase + tau/480) % tau;
+      phase = (phase + tau/180) % tau;
       tilt = -.54 + .034*Math.sin(phase);
       cos = Math.cos(tilt);
       sin = Math.sin(tilt);
