@@ -15,7 +15,7 @@
   <title>Join a room · Orbit</title>
 </head>
 <body>
-  <header class="wrap nav"><a class="brand" href="/"><img src="/icon.svg" alt="" width="34" height="34">Orbit</a></header>
+  <header id="site-nav" class="wrap nav"><a class="brand" href="/"><img src="/icon.svg" alt="" width="34" height="34">Orbit</a></header>
   <main class="wrap join" id="prejoin">
     <h1>Join a room</h1>
     <p>Paste the invite from your host to join their room in your browser. For a private network, connect to its LAN or VPN first.</p>
@@ -27,12 +27,12 @@
     </form>
     <noscript>Open the HTTPS invite directly in your browser to join.</noscript>
   </main>
-  <section id="call" hidden aria-label="Hosted room">
+  <main id="call" hidden aria-label="Hosted room">
     <header class="call-bar">
       <span>Orbit <strong id="host-name"></strong></span>
       <a id="direct" rel="noreferrer">Open on host</a>
       <button id="leave" type="button">Close room</button>
     </header>
-  </section>
+  </main>
 </body>
 </html>

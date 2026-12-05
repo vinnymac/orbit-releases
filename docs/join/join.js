@@ -26,6 +26,7 @@
   invite.addEventListener('input', validate);
   const call = document.querySelector('#call');
   const prejoin = document.querySelector('#prejoin');
+  const siteNav = document.querySelector('#site-nav');
   const direct = document.querySelector('#direct');
   const leave = document.querySelector('#leave');
   const submit = form.querySelector('button');
@@ -66,6 +67,7 @@
     frame.src = url.href;
     direct.href = url.href;
     document.querySelector('#host-name').textContent = url.host;
+    siteNav.hidden = true;
     prejoin.hidden = true;
     call.hidden = false;
     call.append(frame);
@@ -78,6 +80,7 @@
     call.querySelector('iframe')?.remove();
     direct.removeAttribute('href');
     call.hidden = true;
+    siteNav.hidden = false;
     prejoin.hidden = false;
     validate();
     invite.focus();

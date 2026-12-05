@@ -14,3 +14,5 @@
 .call-bar a { text-decoration: underline; }
 .call-bar button { font: inherit; color: inherit; background: #282431; border: 1px solid var(--line); border-radius: .5rem; padding: .4rem .65rem; cursor: pointer; }
 #call iframe { flex: 1; min-height: 0; width: 100%; border: 0; }
+
+#site-nav[hidden] { display: none; }
