@@ -7,9 +7,9 @@
   if (!ctx) return;
 
   const tau = Math.PI * 2;
-  const tilt = -0.54;
-  const cos = Math.cos(tilt);
-  const sin = Math.sin(tilt);
+  let tilt = -0.54;
+  let cos = Math.cos(tilt), sin = Math.sin(tilt);
+  let phase = 0;
   const radius = 86;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const makeSpring = () => ({ x: 0, y: 0, vx: 0, vy: 0 });
@@ -54,6 +54,17 @@
   }
 
   // Paint immediately; add the baked surface detail once the small texture is decoded.
+  const stars = [];
+  let seed = 347;
+  function sample() {
+    seed = (Math.imul(seed,1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  for (let i=0;i<46;i++) {
+    const x = (sample()-.5)*470, y = (sample()-.5)*310;
+    const fade = Math.max(0,1-Math.hypot(x/250,y/173)**3);
+    stars.push([x,y,.5+sample()*.9,(.17+sample()*.32)*fade]);
+  }
   const sphere = new Image();
   sphere.decoding = 'async';
   sphere.fetchPriority = 'low';
@@ -93,6 +104,13 @@
     ctx.clearRect(0,0,ctx.canvas.width/dpr,ctx.canvas.height/dpr);
     ctx.translate(originX,originY);
     ctx.scale(scale,scale);
+    // Fixed positions keep the faint star field anchored while the logo moves.
+    ctx.fillStyle = '#d8d1fa';
+    for (const [x,y,r,a] of stars) {
+      ctx.globalAlpha = a;
+      ctx.beginPath(); ctx.arc(x,y,r,0,tau); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
     // Sparse registration marks keep the silhouette readable against the page.
     ctx.strokeStyle = 'rgba(169,155,218,.27)'; ctx.lineWidth = 0.85;
     for (const [x,y,s] of [[-191,-76,3.5],[180,77,2.7],[-101,-139,2],[86,131,2.8],[212,-43,1.6],[-182,104,1.5]]) {
@@ -107,7 +125,11 @@
     annulus(Math.PI,tau,false);
     annulus(Math.PI,tau,true);
     if (sphere.complete && sphere.naturalWidth) {
-      ctx.drawImage(sphere,planet.x-92,planet.y-92,184,184);
+      ctx.save();
+      ctx.translate(planet.x,planet.y);
+      ctx.rotate(.095*Math.sin(phase));
+      ctx.drawImage(sphere,-92,-92,184,184);
+      ctx.restore();
     } else {
       const light = ctx.createRadialGradient(planet.x-37,planet.y-49,0,planet.x+11,planet.y+10,112);
       light.addColorStop(0,'#eee6ff');
@@ -132,6 +154,28 @@
     draw();
   }
   new ResizeObserver(resize).observe(canvas);
+
+  // Slow precession only needs a few frames per second. Suspend it while
+  // dragging so the ring remains exactly under the pointer.
+  let inView = false, ambientTimer;
+  function syncAmbient() {
+    clearInterval(ambientTimer);
+    if (reduced.matches || document.hidden || !inView) return;
+    ambientTimer = setInterval(() => {
+      if (overlay) return;
+      phase = (phase + tau/480) % tau;
+      tilt = -.54 + .034*Math.sin(phase);
+      cos = Math.cos(tilt);
+      sin = Math.sin(tilt);
+      draw();
+    }, 80);
+  }
+  new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    syncAmbient();
+  }).observe(canvas);
+  reduced.addEventListener('change', syncAmbient);
+  document.addEventListener('visibilitychange', syncAmbient);
 
   function spring(part,dt) {
     if (drag?.part === part || (keyHeld && part === keyPart)) return false;
