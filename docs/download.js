@@ -8,12 +8,6 @@
   const ua = navigator.userAgent;
   const mobile = hints?.mobile || /Android|iPhone|iPad|iPod/i.test(ua) ||
     (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
-  if (mobile) {
-    primary.textContent = 'View desktop downloads';
-    document.querySelector('.mobile-support').hidden = false;
-    return;
-  }
-
   const builds = [
     ['macOS-arm64', 'macOS · Apple silicon'],
     ['macOS-x64', 'macOS · Intel'],
@@ -64,6 +58,16 @@
       toggle.focus();
     }
   });
+
+  if (mobile) {
+    const status = document.createElement('span');
+    status.className = primary.className;
+    status.textContent = 'Not supported yet';
+    primary.replaceWith(status);
+    toggle.setAttribute('aria-label', 'Show desktop downloads');
+    document.querySelector('.mobile-support').hidden = false;
+    return;
+  }
 
   async function detectBuild() {
     if (/CrOS/i.test(ua)) return;
