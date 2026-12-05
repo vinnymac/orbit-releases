@@ -1,5 +1,7 @@
 name: Check Windows package
 on:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       tag:
@@ -7,19 +9,27 @@ on:
         required: true
         default: v0.1.0
 permissions:
-  contents: write # Required to download assets from a draft release.
+  contents: read
 jobs:
   windows:
+    permissions:
+      contents: write # Manual checks can read drafts. Published checks use anonymous downloads.
     runs-on: windows-2022
     timeout-minutes: 15
     env:
-      RELEASE_TAG: ${{ inputs.tag }}
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
     steps:
       - name: Download release files
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
         run: |
           if ($env:RELEASE_TAG -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Invalid release tag' }
+          if ($env:GITHUB_EVENT_NAME -eq 'release') {
+            foreach ($name in 'Orbit-Windows-x64.zip', 'SHA256SUMS', 'SHA256SUMS.sig') {
+              Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:RELEASE_TAG/$name" -OutFile $name
+            }
+            return
+          }
           gh release download $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY -p Orbit-Windows-x64.zip -p SHA256SUMS -p SHA256SUMS.sig
       - name: Verify signature and archive
         shell: node {0}
