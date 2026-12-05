@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111018">
+  <meta name="description" content="Orbit brings your team into a private video room on your LAN or VPN. Float a call beside your work, share a screen, or play a game together.">
+  <meta property="og:title" content="Orbit · A room of your own">
+  <meta property="og:description" content="Private video rooms for your team, hosted on your own network. Download the desktop beta.">
+  <meta property="og:url" content="https://orbit.vinnymac.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://orbit.vinnymac.dev/images/chess.webp">
+  <link rel="canonical" href="https://orbit.vinnymac.dev/">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="hero.js"></script>
+  <title>Orbit · Private video rooms</title>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header">
+    <div class="wrap nav">
+      <a class="brand" href="#main" aria-label="Orbit home"><img src="icon.svg" alt="" width="34" height="34">Orbit</a>
+      <nav aria-label="Main navigation"><a class="feature-link" href="#features">Features</a><a class="nav-download" href="#downloads">Downloads <span aria-hidden="true">↓</span></a></nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="intro">
+      <div class="hero-copy">
+        <a href="https://github.com/vinnymac/orbit-releases/releases/tag/v0.1.0" class="beta"><span aria-hidden="true"></span> Desktop beta · v0.1.0</a>
+        <h1 id="intro">A room of<br><em>your own.</em></h1>
+        <p>Private video calls for your team. Host a room on your LAN or VPN and keep the people you’re talking to beside the work you’re doing.</p>
+        <a class="button" href="#downloads">Download Orbit <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-art">
+        <div class="hero-canvas">
+          <canvas id="orbit-hero" role="group" aria-label="Interactive Orbit logo" aria-describedby="orbit-controls" tabindex="0"></canvas>
+          <noscript><img class="static-mark" src="icon.svg" alt="Orbit"></noscript>
+        </div>
+        <p class="hint"><span aria-hidden="true">↗</span> Pull the ring or planet.</p>
+        <p class="sr-only" id="orbit-controls">Use the arrow keys to pull. Release to spring back. Press Space to switch between ring and planet.</p>
+      </div>
+    </section>
+
+    <section class="showcase wrap" id="features" aria-labelledby="features-title">
+      <div class="section-title"><h2 id="features-title">Inside Orbit</h2></div>
+      <div class="feature-pair">
+        <article class="feature">
+          <div class="shot stage-room"><img src="images/prejoin.webp" width="800" height="600" loading="lazy" decoding="async" alt="Orbit’s prejoin screen with microphone, camera and display name controls"></div>
+          <h3>Start with a room.</h3>
+          <p>Host from your desktop and send an invite. Your team can join from Orbit or a browser on the same LAN or VPN. Add a password when you need one.</p>
+        </article>
+        <article class="feature">
+          <div class="shot stage-float"><img src="images/floating.webp" width="457" height="216" loading="lazy" decoding="async" alt="Orbit’s compact floating call window"></div>
+          <h3>Keep the call close.</h3>
+          <p>Open Campfire to see everyone together. Switch to Floating to keep faces and call controls nearby while you write, draw, or share your screen.</p>
+        </article>
+      </div>
+      <article class="play">
+        <div class="play-copy"><h3>Stay for <br>one game.</h3><p>Open Playtime and pull up a chessboard. Keep talking while you plan your next move.</p></div>
+        <div class="game-shot"><img src="images/chess.webp" width="1280" height="720" alt="A chess game inside Orbit with the call open alongside it" loading="lazy" decoding="async"></div>
+      </article>
+    </section>
+
+    <section class="download-section wrap" id="downloads" aria-labelledby="download-title">
+      <div class="download-heading"><h2 id="download-title">Get Orbit.</h2><a class="notes" href="https://github.com/vinnymac/orbit-releases/releases/tag/v0.1.0">v0.1.0 beta · Release notes <span aria-hidden="true">↗</span></a></div>
+      <div class="os-grid">
+        <article><h3>macOS</h3><p>Unzip and move Orbit.app to Applications. This beta is ad hoc signed and has not been notarized.</p>
+          <div class="file-links"><a href="https://github.com/vinnymac/orbit-releases/releases/download/v0.1.0/Orbit-macOS-arm64.zip" aria-label="Download macOS Apple silicon ZIP">Apple silicon <span aria-hidden="true">↓</span></a><a href="https://github.com/vinnymac/orbit-releases/releases/download/v0.1.0/Orbit-macOS-x64.zip" aria-label="Download macOS Intel ZIP">Intel <span aria-hidden="true">↓</span></a></div>
+        </article>
+        <article><h3>Windows</h3><p>Extract the whole ZIP and open Orbit.exe. The Windows beta is portable and unsigned.</p>
+          <div class="file-links"><a href="https://github.com/vinnymac/orbit-releases/releases/download/v0.1.0/Orbit-Windows-x64.zip" aria-label="Download Windows x64 ZIP">x64 ZIP <span aria-hidden="true">↓</span></a></div>
+        </article>
+        <article><h3>Linux</h3><p>Extract the tarball and run <code>./Orbit</code> from the folder. Requires glibc 2.39 or newer.</p>
+          <div class="file-links"><a href="https://github.com/vinnymac/orbit-releases/releases/download/v0.1.0/Orbit-Linux-x64.tar.gz" aria-label="Download Linux x64 tarball">x64 tar.gz <span aria-hidden="true">↓</span></a></div>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap footer"><a class="brand" href="#main"><img src="icon.svg" width="26" height="26" alt="">Orbit</a><a href="https://github.com/vinnymac/orbit-releases/releases">All releases <span aria-hidden="true">↗</span></a></footer>
+</body>
+</html>
