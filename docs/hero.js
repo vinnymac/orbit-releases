@@ -60,10 +60,10 @@
     seed = (Math.imul(seed,1664525) + 1013904223) >>> 0;
     return seed / 4294967296;
   }
-  for (let i=0;i<46;i++) {
-    const x = (sample()-.5)*470, y = (sample()-.5)*310;
-    const fade = Math.max(0,1-Math.hypot(x/250,y/173)**3);
-    stars.push([x,y,.5+sample()*.9,(.17+sample()*.32)*fade]);
+  for (let i=0;i<60;i++) {
+    const x = (sample()-.5)*480, y = (sample()-.5)*330;
+    const fade = Math.max(.22,1-Math.hypot(x/270,y/190)**3);
+    stars.push([x,y,.5+sample()*.9,(.20+sample()*.32)*fade]);
   }
   const sphere = new Image();
   sphere.decoding = 'async';
