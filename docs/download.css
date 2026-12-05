@@ -1,0 +1,53 @@
+.split-download {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  width: fit-content;
+  max-width: 100%;
+  isolation: isolate;
+}
+.split-download .primary-download { margin: 0; }
+.split-download:has(.download-toggle) .primary-download {
+  border-radius: 100px 0 0 100px;
+  padding-inline: 20px 16px;
+}
+.download-toggle {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  border: 0;
+  border-inline-start: 1px solid #8670a8;
+  border-radius: 0 100px 100px 0;
+  background: #c8b2ff;
+  color: #1c152a;
+}
+.download-toggle::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.download-toggle[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+.download-toggle:hover { background: #dfd1ff; }
+.download-toggle:focus-visible { outline: 3px solid #d6c4ff; outline-offset: 4px; }
+.split-download:focus-within, .split-download:has([aria-expanded="true"]) { z-index: 3; }
+.download-options {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: max(100%, 13rem);
+  max-width: calc(100vw - 40px);
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  border: 1px solid #50475f;
+  border-radius: 14px;
+  background: #27232e;
+  box-shadow: 0 8px 24px #08070b66;
+}
+.download-options a { display: block; padding: 10px 12px; border-radius: 9px; color: #eee7fa; font-size: 15px; }
+.download-options a:hover, .download-options a:focus-visible { background: #3b3447; color: white; }

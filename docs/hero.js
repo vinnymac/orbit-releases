@@ -158,21 +158,40 @@
     return null;
   }
   function clamp(value,max) { return Math.max(-max, Math.min(max,value)); }
+  let pendingTouch;
   canvas.addEventListener('pointerdown', e => {
     if (drag || !e.isPrimary || e.button !== 0) return;
     const [x,y] = position(e), h = hit(x,y);
     if (!h) return;
+    if (e.pointerType === 'touch') {
+      pendingTouch = { id: e.pointerId, h, x, y, clientX: e.clientX, clientY: e.clientY };
+      return;
+    }
+    startDrag(e,h,x,y);
+  });
+  function startDrag(e,h,x,y) {
     keyHeld=false; keyPart=h.part;
     if (h.part === ring) bend=h.t;
     drag={id:e.pointerId,part:h.part,x:x-h.part.x,y:y-h.part.y,time:e.timeStamp};
     h.part.vx = h.part.vy = 0;
     canvas.setPointerCapture(e.pointerId);
     canvas.style.cursor='grabbing';
-    e.preventDefault();
-  });
+  }
   canvas.addEventListener('pointermove', e => {
+    if (pendingTouch?.id === e.pointerId) {
+      const touch = pendingTouch;
+      const horizontal = Math.abs(e.clientX - touch.clientX);
+      const vertical = Math.abs(e.clientY - touch.clientY);
+      if (Math.max(horizontal, vertical) < 8) return;
+      pendingTouch = null;
+      if (vertical >= horizontal) return;
+      startDrag(e,touch.h,touch.x,touch.y);
+    }
     const [x,y]=position(e);
-    if (!drag) { canvas.style.cursor=hit(x,y) ? 'grab' : ''; return; }
+    if (!drag) {
+      if (e.pointerType !== 'touch') canvas.style.cursor=hit(x,y) ? 'grab' : '';
+      return;
+    }
     if (e.pointerId !== drag.id) return;
     const p = drag.part;
     const dx = clamp(x-drag.x,width/scale*0.45), dy = clamp(y-drag.y,height/scale*0.45);
@@ -182,6 +201,7 @@
     draw();
   });
   function release(e) {
+    if (pendingTouch?.id === e.pointerId) pendingTouch = null;
     if (!drag || drag.id !== e.pointerId) return;
     if (e.timeStamp-drag.time>80) drag.part.vx=drag.part.vy=0;
     drag=null;

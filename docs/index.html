@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111018">
   <meta name="description" content="Orbit brings your team into a private video room on your LAN or VPN. Float a call beside your work, share a screen, or play a game together.">
-  <meta property="og:title" content="Orbit · A room of your own">
+  <meta property="og:title" content="Orbit · Private video rooms">
   <meta property="og:description" content="Private video rooms for your team, hosted on your own network. Download the desktop beta.">
   <meta property="og:url" content="https://orbit.vinnymac.dev/">
   <meta property="og:type" content="website">
@@ -13,7 +13,9 @@
   <link rel="canonical" href="https://orbit.vinnymac.dev/">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="download.css">
   <script defer src="hero.js"></script>
+  <script defer src="download.js"></script>
   <title>Orbit · Private video rooms</title>
 </head>
 <body>
@@ -26,20 +28,18 @@
   </header>
   <main id="main">
     <section class="hero wrap" aria-labelledby="intro">
-      <div class="hero-copy">
-        <a href="https://github.com/vinnymac/orbit-releases/releases/tag/v0.1.0" class="beta"><span aria-hidden="true"></span> Desktop beta · v0.1.0</a>
-        <h1 id="intro">A room of<br><em>your own.</em></h1>
-        <p>Private video calls for your team. Host a room on your LAN or VPN and keep the people you’re talking to beside the work you’re doing.</p>
-        <a class="button" href="#downloads">Download Orbit <span aria-hidden="true">↓</span></a>
-      </div>
-      <div class="hero-art">
+      <a href="https://github.com/vinnymac/orbit-releases/releases/tag/v0.1.0" class="beta"><span aria-hidden="true"></span> Desktop beta · v0.1.0</a>
+      <div class="hero-lockup">
+        <h1 id="intro">Orbit</h1>
         <div class="hero-canvas">
           <canvas id="orbit-hero" role="group" aria-label="Interactive Orbit logo" aria-describedby="orbit-controls" tabindex="0"></canvas>
           <noscript><img class="static-mark" src="icon.svg" alt="Orbit"></noscript>
         </div>
-        <p class="hint"><span aria-hidden="true">↗</span> Pull the ring or planet.</p>
+
         <p class="sr-only" id="orbit-controls">Use the arrow keys to pull. Release to spring back. Press Space to switch between ring and planet.</p>
       </div>
+      <p class="hero-summary">Private video calls on your LAN or VPN. Host a room from your desktop and invite people to join from Orbit or their browser.</p>
+      <div class="split-download"><a class="button primary-download" href="#downloads">Download Orbit</a></div>
     </section>
 
     <section class="showcase wrap" id="features" aria-labelledby="features-title">
@@ -60,6 +60,14 @@
         <div class="play-copy"><h3>Stay for <br>one game.</h3><p>Open Playtime and pull up a chessboard. Keep talking while you plan your next move.</p></div>
         <div class="game-shot"><img src="images/chess.webp" width="1280" height="720" alt="A chess game inside Orbit with the call open alongside it" loading="lazy" decoding="async"></div>
       </article>
+      <dl class="room-tools">
+        <div><dt>Noise suppression</dt><dd>Turn on enhanced noise suppression to filter background noise from your microphone right on your device.</dd></div>
+        <div><dt>AI camera framing</dt><dd>Move around while you talk. Orbit tracks your face locally and adjusts the crop to keep you in view.</dd></div>
+        <div><dt>Live transcription</dt><dd>With a local speech model, you can share captions from your desktop. Everyone in the room can read and search along.</dd></div>
+        <div><dt>Music in stereo</dt><dd>Pick an audio file and play it for the room. Music travels on its own stereo track, so you can keep talking over it.</dd></div>
+        <div><dt>D&amp;D campaigns</dt><dd>Roll a d20 with advantage, track initiative, and keep the party journal in the room for next session.</dd></div>
+        <div><dt>Shared annotations</dt><dd>Share a screen and let people draw on it. Circle the line of code or point to the pixel you’re talking about.</dd></div>
+      </dl>
     </section>
 
     <section class="download-section wrap" id="downloads" aria-labelledby="download-title">
