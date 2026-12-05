@@ -51,4 +51,3 @@
 }
 .download-options a { display: block; padding: 10px 12px; border-radius: 9px; color: #eee7fa; font-size: 15px; }
 .download-options a:hover, .download-options a:focus-visible { background: #3b3447; color: white; }
-.split-download span.primary-download { background: #40394d; color: #e4ddec; }

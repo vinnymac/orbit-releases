@@ -28,7 +28,8 @@ nav { gap: 26px; font-size: 14px; font-weight: 550; }
 .hero-lockup { width: min(100%, 760px); display: grid; grid-template-columns: 1.12fr 1fr; align-items: center; }
 .hero-lockup h1 { grid-column: 2; grid-row: 1; justify-self: start; margin-left: -.08em; }
 .hero-lockup .hero-canvas { grid-column: 1; grid-row: 1; }
-.beta { width: fit-content; gap: 9px; color: #d0bbf8; font-size: 13px; font-weight: 550; }
+.mobile-support { margin-top: 4px; color: var(--muted); font-size: 14px; }
+.beta { margin-top: 12px; width: fit-content; gap: 9px; color: #d0bbf8; font-size: 13px; font-weight: 550; }
 .beta span { width: 7px; height: 7px; border-radius: 50%; background: #b79aff; box-shadow: 0 0 10px #b79aff88; }
 h1 { font-size: clamp(64px, 16vw, 160px); line-height: 1; font-weight: 650; letter-spacing: -.045em; }
 .hero-summary { color: var(--muted); font-size: clamp(17px, 1.6vw, 21px); max-width: 46ch; text-wrap: balance; }

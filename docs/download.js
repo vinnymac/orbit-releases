@@ -3,6 +3,17 @@
   const primary = split?.querySelector('.primary-download');
   if (!primary) return;
 
+  // Desktop-mode iPads can report a Mac platform. Orbit ships desktop archives.
+  const hints = navigator.userAgentData;
+  const ua = navigator.userAgent;
+  const mobile = hints?.mobile || /Android|iPhone|iPad|iPod/i.test(ua) ||
+    (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+  if (mobile) {
+    primary.textContent = 'View desktop downloads';
+    document.querySelector('.mobile-support').hidden = false;
+    return;
+  }
+
   const builds = [
     ['macOS-arm64', 'macOS · Apple silicon'],
     ['macOS-x64', 'macOS · Intel'],
@@ -54,19 +65,6 @@
     }
   });
 
-  // Desktop-mode iPads can report a Mac platform. Orbit ships desktop archives.
-  const hints = navigator.userAgentData;
-  const ua = navigator.userAgent;
-  const mobile = hints?.mobile || /Android|iPhone|iPad|iPod/i.test(ua) ||
-    (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
-  if (mobile) {
-    const status = document.createElement('span');
-    status.className = primary.className;
-    status.textContent = 'Not supported yet';
-    primary.replaceWith(status);
-    return;
-  }
-
   async function detectBuild() {
     if (/CrOS/i.test(ua)) return;
     let cpu;
@@ -92,7 +90,7 @@
     if (/x86_64|amd64|x64|win64|wow64/i.test(platform + ' ' + ua)) return os + '-x64';
   }
 
-  primary.textContent = 'Choose download';
+  primary.textContent = 'Choose desktop download';
   primary.addEventListener('click', event => {
     if (primary.getAttribute('href') !== '#downloads') return;
     event.preventDefault();
