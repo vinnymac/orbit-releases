@@ -1,0 +1,9 @@
+.join { max-width: 36rem; margin: clamp(3rem,10vh,7rem) auto; }
+.join h1 { font-size: clamp(3rem,8vw,5rem); }
+.join p { margin: 1rem 0; color: var(--muted); }
+.join form { margin-top: 2rem; }
+.join label { display: block; margin-bottom: .45rem; font-weight: 600; }
+.join input { width: 100%; padding: .85rem; background: #1d1925; color: var(--ink); border: 1px solid #696171; border-radius: .65rem; font: inherit; }
+.join input:focus-visible { outline: 2px solid var(--lilac); }
+.join .button { border: none; cursor: pointer; margin-top: 1rem; }
+.join #status { overflow-wrap: anywhere; }

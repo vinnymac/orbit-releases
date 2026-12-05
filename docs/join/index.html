@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111018">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Open an Orbit room invite in your browser.">
+  <link rel="canonical" href="https://orbit.vinnymac.dev/join/">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/join/join.css">
+  <script defer src="/join/join.js"></script>
+  <title>Join a room · Orbit</title>
+</head>
+<body>
+  <header class="wrap nav"><a class="brand" href="/"><img src="/icon.svg" alt="" width="34" height="34">Orbit</a></header>
+  <main class="wrap join">
+    <h1>Join a room</h1>
+    <p>Paste the invite from your host to open their room in your browser. For a private network, connect to its LAN or VPN first.</p>
+    <form hidden autocomplete="off">
+      <label for="invite">Room invite</label>
+      <input id="invite" type="url" required placeholder="https://meet.example.org/?room=Studio" spellcheck="false" autocapitalize="none" aria-describedby="status">
+      <p id="status" role="status"></p>
+      <button class="button" type="submit">Open room</button>
+    </form>
+    <noscript>Open the HTTPS invite directly in your browser to join.</noscript>
+  </main>
+</body>
+</html>
