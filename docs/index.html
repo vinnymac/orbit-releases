@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="download.css">
   <script defer src="hero.js"></script>
   <script defer src="download.js"></script>
+  <script defer src="demos.js"></script>
   <title>Orbit · Private video rooms</title>
 </head>
 <body>
@@ -44,6 +45,25 @@
 
     <section class="showcase wrap" id="features" aria-labelledby="features-title">
       <div class="section-title"><h2 id="features-title">Inside Orbit</h2></div>
+      <section class="demos" aria-label="Orbit in use">
+        <div class="demo-picker" aria-label="Choose a feature" role="group" hidden>
+          <button type="button" aria-controls="demo-music" aria-pressed="true">Music</button>
+          <button type="button" aria-controls="demo-transcript" aria-pressed="false">Transcript</button>
+          <button type="button" aria-controls="demo-dice" aria-pressed="false">Campaign</button>
+        </div>
+        <article id="demo-music" class="demo">
+          <div class="demo-copy"><h3>Music in stereo</h3><p>Play an audio file for the room on its own stereo track. You can keep talking while it plays.</p></div>
+          <video muted loop playsinline controls preload="none" poster="images/music.webp" aria-label="Music in stereo in Orbit" src="images/music.webm"></video>
+        </article>
+        <article id="demo-transcript" class="demo">
+          <div class="demo-copy"><h3>Live transcription</h3><p>Share captions from your desktop with a local speech model. Everyone in the room can read and search the transcript.</p></div>
+          <video muted loop playsinline controls preload="none" poster="images/transcript.webp" aria-label="Live transcription in Orbit" src="images/transcript.webm"></video>
+        </article>
+        <article id="demo-dice" class="demo">
+          <div class="demo-copy"><h3>D&amp;D campaigns</h3><p>Roll dice, track initiative, and keep the party journal in the room for next session.</p></div>
+          <video muted loop playsinline controls preload="none" poster="images/dice.webp" aria-label="Rolling a d20 with advantage and posting the result to the room" src="images/dice.webm"></video>
+        </article>
+      </section>
       <div class="feature-pair">
         <article class="feature">
           <div class="shot stage-room"><img src="images/prejoin.webp" width="800" height="600" loading="lazy" decoding="async" alt="Orbit’s prejoin screen with microphone, camera and display name controls"></div>
@@ -63,9 +83,6 @@
       <dl class="room-tools">
         <div><dt>Noise suppression</dt><dd>Turn on enhanced noise suppression to filter background noise from your microphone right on your device.</dd></div>
         <div><dt>AI camera framing</dt><dd>Move around while you talk. Orbit tracks your face locally and adjusts the crop to keep you in view.</dd></div>
-        <div><dt>Live transcription</dt><dd>With a local speech model, you can share captions from your desktop. Everyone in the room can read and search along.</dd></div>
-        <div><dt>Music in stereo</dt><dd>Pick an audio file and play it for the room. Music travels on its own stereo track, so you can keep talking over it.</dd></div>
-        <div><dt>D&amp;D campaigns</dt><dd>Roll a d20 with advantage, track initiative, and keep the party journal in the room for next session.</dd></div>
         <div><dt>Shared annotations</dt><dd>Share a screen and let people draw on it. Circle the line of code or point to the pixel you’re talking about.</dd></div>
       </dl>
     </section>

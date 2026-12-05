@@ -89,3 +89,15 @@ h2 { font-size: clamp(39px, 5vw, 72px); line-height: 1.08; font-weight: 510; let
 .room-tools > div { border-top: 1px solid var(--line); padding-top: 16px; }
 .room-tools dt { color: #d5c5ff; font-size: 20px; line-height: 1.25; font-weight: 580; letter-spacing: -.025em; }
 .room-tools dd { margin: 8px 0 0; color: var(--muted); max-width: 40ch; text-wrap: pretty; }
+
+.demos { margin-bottom: clamp(30px, 4vw, 54px); padding: clamp(16px, 3vw, 40px); background: #1d1925; border: 1px solid var(--line); border-radius: 22px; }
+.demo-picker { display: flex; gap: 4px; width: fit-content; max-width: 100%; padding: 4px; background: #100e15; border-radius: 30px; }
+.demo-picker[hidden], .demo[hidden] { display: none; }
+.demo-picker button { padding: 9px clamp(10px, 2vw, 18px); font: inherit; font-size: 14px; font-weight: 550; background: transparent; color: var(--muted); border: 0; border-radius: 24px; cursor: pointer; }
+.demo-picker button[aria-pressed=true] { background: #d2c1fb; color: #211a2f; }
+.demo-picker button:focus-visible { outline: 2px solid #e4d7ff; outline-offset: 2px; }
+.demo { display: grid; grid-template-columns: minmax(14ch, .65fr) minmax(0, 1.35fr); align-items: center; gap: clamp(16px, 3vw, 42px); padding-top: 24px; }
+.demo h3 { font-size: clamp(30px, 4vw, 54px); line-height: 1.06; letter-spacing: -.04em; font-weight: 550; }
+.demo p { color: var(--muted); margin-top: 12px; max-width: 32ch; }
+.demo video { display: block; width: 100%; max-height: 520px; border-radius: 12px; background: #131116; }
+@media(max-width:720px) { .demo { grid-template-columns: 1fr; } .demo p { max-width: 52ch; } }
