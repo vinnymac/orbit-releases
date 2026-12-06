@@ -6,13 +6,17 @@ images, and the downloadable native Linux arm64 archive. A normal deployment
 of the downloads site can reuse the runtime Worker.
 
 The browser runs Orbit's standard Linux arm64 archive using Unkernel's Debian
-guest and wland. The guest uses a per-tab writable overlay. Launching offline
-does not open a Wisp connection. For a call, enter a trusted Wisp gateway and
-use the usual Orbit launcher to open the room invite. The supplied loopback relay
+guest and wland. The guest uses a per-tab writable overlay. The default gateway
+at `/unkernel/wisp` connects to Fly and accepts TLS streams for
+`meet.vinnymac.dev:443` (signaling) and `orbit-turn.vinnymac.dev:443` (coturn).
+The downloads Worker authenticates to Fly using its `FLY_WISP_PASSWORD` secret.
+Set that secret with `npx wrangler@4.171.0 secret put FLY_WISP_PASSWORD` before
+deploying the default gateway. The preview also accepts a custom gateway in
+Connection options, which offers a separate offline launch. The loopback relay
 permits TCP to the exact endpoints you provide, so list the room HTTPS endpoint
 and any external TURN-over-TCP endpoints the room uses. For Orbit's HTTPS media
-bridge, the room HTTPS endpoint carries signaling and media. No room credentials
-are needed by this page or by either Worker.
+bridge, the room HTTPS endpoint carries signaling and media. The room host
+issues TURN credentials after admitting each participant.
 
 Install the pinned JavaScript packages with `npm ci --prefix unkernel`. The
 Unkernel release is `v0.3.0-261202-b033dc7` and its Debian image SHA-256 is

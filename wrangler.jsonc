@@ -7,7 +7,7 @@
   "assets": {
     "directory": "./docs",
     "binding": "ASSETS",
-    "run_worker_first": ["/unkernel/runtime/*"],
+    "run_worker_first": ["/unkernel/runtime/*", "/unkernel/wisp"],
     "not_found_handling": "404-page"
   },
   "services": [{ "binding": "UNKERNEL_RUNTIME", "service": "orbit-unkernel-runtime" }],

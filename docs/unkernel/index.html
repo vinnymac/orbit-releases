@@ -19,14 +19,21 @@
       <p>Run the Linux arm64 guest in this tab.</p>
       <form autocomplete="off">
         <label for="invite">Room invite (optional)</label>
-        <input id="invite" type="url" spellcheck="false" autocapitalize="none" placeholder="https://meet.example.org/?room=Studio">
+        <input id="invite" type="url" spellcheck="false" autocapitalize="none" placeholder="https://meet.vinnymac.dev/?room=Studio" aria-describedby="invite-help">
+        <p id="invite-help">Invites from meet.vinnymac.dev use Orbit’s Wisp gateway automatically.</p>
         <p id="temporary-room-help" hidden>For audio and video on a temporary public link, ask the host to enable <strong>Cloudflare relay</strong> under <strong>Customize</strong> before starting the room.</p>
-        <label for="gateway">Custom Wisp gateway (optional)</label>
-        <div class="gateway-field">
-          <input id="gateway" type="password" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="wss://gateway.example/" aria-describedby="gateway-help">
-          <button type="button" id="gateway-visibility" aria-controls="gateway" aria-label="Show gateway URL">Show</button>
-        </div>
-        <p id="gateway-help">For a hosted gateway, paste the full <code>wss://</code> URL, including any password in its path. Room invites use the local relay by default. Leave both fields blank to try the launcher offline.</p>
+        <details id="gateway-options">
+          <summary>Connection options</summary>
+          <div class="gateway-options">
+            <label for="gateway">Custom Wisp gateway (optional)</label>
+            <div class="gateway-field">
+              <input id="gateway" type="password" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="wss://gateway.example/" aria-describedby="gateway-help">
+              <button type="button" id="gateway-visibility" aria-controls="gateway" aria-label="Show gateway URL">Show</button>
+            </div>
+            <p id="gateway-help">Use a custom gateway for rooms on other hosts. Paste the full <code>wss://</code> URL, including any password in its path.</p>
+            <button type="submit" id="offline" class="button" formnovalidate disabled>Launch offline</button>
+          </div>
+        </details>
         <div class="actions">
           <button type="submit" class="button" disabled>Launch Orbit</button>
           <button type="button" id="sound" hidden>Enable sound</button>
@@ -38,13 +45,13 @@
       <p><a href="./runtime/Orbit-Linux-arm64.tar.gz" download>Download Orbit for Linux arm64</a> · <a href="./runtime/SHA256SUMS">SHA-256 checksums</a></p>
       <details>
         <summary>Connect audio and video</summary>
-        <p>If you can see who joined but audio and video fail, ask the room host for a relay reachable from your Wisp gateway. For temporary public rooms, the host can enable <strong>Cloudflare relay</strong> under <strong>Customize</strong> before starting the room. For other rooms, TURN over TCP or Orbit’s HTTPS media bridge can carry the call.</p>
+        <p>Rooms at meet.vinnymac.dev use Orbit’s coturn relay for guest audio and video. For other rooms, ask the host for TURN over TCP or Orbit’s HTTPS media bridge.</p>
       </details>
       <details>
         <summary>Connect from this computer</summary>
         <p>Use your own Wisp server, or download the <a href="./relay.py" download>local test relay</a>. Start it with the hostname and port from your invite, followed by any TURN-over-TCP endpoints your host uses.</p>
         <pre>uv run relay.py meet.example.org:443</pre>
-        <p>Paste your invite and choose Launch Orbit. If Chrome asks for local network access, allow it for this site.</p>
+        <p>Under <strong>Connection options</strong>, enter <code>ws://127.0.0.1:8788/</code> as the custom gateway. Paste your invite and choose Launch Orbit. If Chrome asks for local network access, allow it for this site.</p>
       </details>
     </section>
     <div id="desktop" aria-label="Orbit desktop" hidden></div>

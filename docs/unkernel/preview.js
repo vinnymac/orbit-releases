@@ -2,23 +2,26 @@ const form = document.querySelector('form');
 const invite = document.querySelector('#invite');
 const temporaryRoomHelp = document.querySelector('#temporary-room-help');
 const gateway = document.querySelector('#gateway');
+const gatewayOptions = document.querySelector('#gateway-options');
 const gatewayVisibility = document.querySelector('#gateway-visibility');
-const launch = form.querySelector('[type=submit]');
+const launch = document.querySelector('.actions [type=submit]');
+const offline = document.querySelector('#offline');
 const status = document.querySelector('#status');
 const desktop = document.querySelector('#desktop');
 const sound = document.querySelector('#sound');
 const stop = document.querySelector('#stop');
+const meetingOrigin = 'https://meet.vinnymac.dev';
+const defaultGateway = new URL('./wisp', location.href);
+defaultGateway.protocol = 'wss:';
 let active;
 let runtime;
 
-function inviteArgument(value) {
-  if (!value.trim()) return [];
+function roomInvite(value) {
+  if (!value.trim()) return null;
   const url = URL.parse(value.trim());
   if (!url || url.protocol !== 'https:' || url.username || url.password)
     throw new Error('Enter an HTTPS Orbit room invite.');
-  const deepLink = new URL('orbit://join');
-  deepLink.searchParams.set('invite', url.href);
-  return [deepLink.href];
+  return url;
 }
 
 function updateRelayHelp() {
@@ -61,6 +64,7 @@ function finish(run, message) {
   sound.hidden = true;
   stop.hidden = true;
   launch.disabled = false;
+  offline.disabled = false;
   gateway.disabled = false;
   gatewayVisibility.disabled = false;
   invite.disabled = false;
@@ -89,7 +93,9 @@ function checkGateway(run, url) {
       settle(bytes && bytes.length >= 9 && bytes[0] === 3 && !bytes.subarray(1, 5).some(Boolean)
         ? undefined : new Error('This endpoint did not send a Wisp v1 greeting.'));
     }, {once: true});
-    const connectionError = url.startsWith('ws:')
+    const connectionError = url === defaultGateway.href
+      ? 'Could not connect to Orbit’s Wisp gateway. Try again or choose another gateway in Connection options.'
+      : url.startsWith('ws:')
       ? 'Could not connect to the local Wisp relay. Check that it is running and allow local network access.'
       : 'Could not connect to the Wisp gateway. Check the full WebSocket URL, including any password in its path.';
     socket.addEventListener('error', () => settle(new Error(connectionError)), {once: true});
@@ -159,15 +165,29 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   if (active || !runtime) return;
   let server;
-  let args;
+  const args = [];
   try {
-    args = inviteArgument(invite.value);
-    server = gatewayUrl(gateway.value) ?? (args.length ? 'ws://127.0.0.1:8788/' : null);
+    if (event.submitter !== offline) {
+      const room = roomInvite(invite.value);
+      const customGateway = gatewayUrl(gateway.value);
+      if (room && room.origin !== meetingOrigin && !customGateway) {
+        gatewayOptions.open = true;
+        gateway.focus();
+        throw new Error('Enter a custom Wisp gateway for this room host.');
+      }
+      server = customGateway ?? defaultGateway.href;
+      if (room) {
+        const deepLink = new URL('orbit://join');
+        deepLink.searchParams.set('invite', room.href);
+        args.push(deepLink.href);
+      }
+    }
   }
   catch (error) { status.textContent = error.message; return; }
   const run = {};
   active = run;
   launch.disabled = true;
+  offline.disabled = true;
   gateway.disabled = true;
   gatewayVisibility.disabled = true;
   showGateway(false);
@@ -191,6 +211,7 @@ if (!crossOriginIsolated || !WebAssembly.Suspending || !WebAssembly.promising) {
     ]);
     runtime = {kernel, compositor};
     launch.disabled = false;
+    offline.disabled = false;
     status.textContent = 'Ready to start.';
   } catch (error) {
     console.error(error);
