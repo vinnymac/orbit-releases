@@ -1,5 +1,6 @@
 const form = document.querySelector('form');
 const invite = document.querySelector('#invite');
+const temporaryRoomHelp = document.querySelector('#temporary-room-help');
 const gateway = document.querySelector('#gateway');
 const gatewayVisibility = document.querySelector('#gateway-visibility');
 const launch = form.querySelector('[type=submit]');
@@ -19,6 +20,15 @@ function inviteArgument(value) {
   deepLink.searchParams.set('invite', url.href);
   return [deepLink.href];
 }
+
+function updateRelayHelp() {
+  const url = URL.parse(invite.value.trim());
+  temporaryRoomHelp.hidden = url?.protocol !== 'https:' ||
+    !url.hostname.endsWith('.trycloudflare.com');
+}
+
+invite.addEventListener('input', updateRelayHelp);
+updateRelayHelp();
 
 function showGateway(visible) {
   gateway.type = visible ? 'text' : 'password';
@@ -130,11 +140,12 @@ async function start(run, server, args) {
       if (active !== run || !run.display?.windows().length) return;
       gateway.value = '';
       invite.value = '';
+      updateRelayHelp();
       status.textContent = server ? 'Orbit is ready. Continue in the guest window.' : 'Orbit is ready in offline mode.';
     }
   });
   if (active !== run) return run.display.dispose();
-  status.textContent = 'Starting the Orbit launcher…';
+  status.textContent = args.length ? 'Opening the room invite…' : 'Starting the Orbit launcher…';
   const orbit = await run.vm.spawn('/usr/lib/kw/bin/wland', [
     '/opt/Orbit-linux-arm64/Orbit', '--ozone-platform=wayland', '--disable-gpu',
     '--orbit-unkernel', '--disable-dev-shm-usage', '--user-data-dir=/tmp/orbit-preview', ...args

@@ -20,12 +20,13 @@
       <form autocomplete="off">
         <label for="invite">Room invite (optional)</label>
         <input id="invite" type="url" spellcheck="false" autocapitalize="none" placeholder="https://meet.example.org/?room=Studio">
+        <p id="temporary-room-help" hidden>For audio and video on a temporary public link, ask the host to enable <strong>Cloudflare relay</strong> under <strong>Customize</strong> before starting the room.</p>
         <label for="gateway">Custom Wisp gateway (optional)</label>
         <div class="gateway-field">
           <input id="gateway" type="password" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="wss://gateway.example/" aria-describedby="gateway-help">
           <button type="button" id="gateway-visibility" aria-controls="gateway" aria-label="Show gateway URL">Show</button>
         </div>
-        <p id="gateway-help">For a hosted gateway, paste the full <code>wss://</code> URL, including any password in its path. Room invites use the local relay by default. Leave both fields blank to try the launcher offline. For media, use a room with TURN over TCP or Orbit’s HTTPS media bridge.</p>
+        <p id="gateway-help">For a hosted gateway, paste the full <code>wss://</code> URL, including any password in its path. Room invites use the local relay by default. Leave both fields blank to try the launcher offline.</p>
         <div class="actions">
           <button type="submit" class="button" disabled>Launch Orbit</button>
           <button type="button" id="sound" hidden>Enable sound</button>
@@ -35,6 +36,10 @@
       <p id="status" role="status">Loading preview controls…</p>
       <noscript>JavaScript is required to run Orbit in this tab.</noscript>
       <p><a href="./runtime/Orbit-Linux-arm64.tar.gz" download>Download Orbit for Linux arm64</a> · <a href="./runtime/SHA256SUMS">SHA-256 checksums</a></p>
+      <details>
+        <summary>Connect audio and video</summary>
+        <p>If you can see who joined but audio and video fail, ask the room host for a relay reachable from your Wisp gateway. For temporary public rooms, the host can enable <strong>Cloudflare relay</strong> under <strong>Customize</strong> before starting the room. For other rooms, TURN over TCP or Orbit’s HTTPS media bridge can carry the call.</p>
+      </details>
       <details>
         <summary>Connect from this computer</summary>
         <p>Use your own Wisp server, or download the <a href="./relay.py" download>local test relay</a>. Start it with the hostname and port from your invite, followed by any TURN-over-TCP endpoints your host uses.</p>
