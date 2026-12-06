@@ -20,9 +20,9 @@
       <form autocomplete="off">
         <label for="invite">Room invite (optional)</label>
         <input id="invite" type="url" spellcheck="false" autocapitalize="none" placeholder="https://meet.example.org/?room=Studio">
-        <label for="gateway">Wisp gateway URL</label>
+        <label for="gateway">Custom Wisp gateway (optional)</label>
         <input id="gateway" type="url" spellcheck="false" autocapitalize="none" placeholder="wss://gateway.example/" aria-describedby="gateway-help">
-        <p id="gateway-help">Leave blank to try the launcher offline. Joining needs a reachable Wisp gateway and a room with TURN over TCP or Orbit’s HTTPS media bridge.</p>
+        <p id="gateway-help">Room invites use the local relay by default. Leave both fields blank to try the launcher offline. For media, use a room with TURN over TCP or Orbit’s HTTPS media bridge.</p>
         <div class="actions">
           <button type="submit" class="button" disabled>Launch Orbit</button>
           <button type="button" id="sound" hidden>Enable sound</button>
@@ -36,7 +36,7 @@
         <summary>Connect from this computer</summary>
         <p>Use your own Wisp server, or download the <a href="./relay.py" download>local test relay</a>. Start it with the hostname and port from your invite, followed by any TURN-over-TCP endpoints your host uses.</p>
         <pre>uv run relay.py meet.example.org:443</pre>
-        <p>Enter <code>ws://127.0.0.1:8788/</code> as the Wisp gateway. If Chrome asks for local network access, allow it for this site.</p>
+        <p>Paste your invite and choose Launch Orbit. If Chrome asks for local network access, allow it for this site.</p>
       </details>
     </section>
     <div id="desktop" aria-label="Orbit desktop" hidden></div>

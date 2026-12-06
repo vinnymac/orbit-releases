@@ -31,6 +31,7 @@ function gatewayUrl(value) {
 function finish(run, message) {
   if (active !== run) return;
   active = undefined;
+  run.gatewayCheck?.close();
   run.display?.dispose();
   run.vm?.stop();
   for (const device of [run.audio, run.microphone, run.camera])
@@ -46,6 +47,32 @@ function finish(run, message) {
   status.textContent = message;
 }
 
+function checkGateway(run, url) {
+  return new Promise((resolve, reject) => {
+    const socket = new WebSocket(url);
+    run.gatewayCheck = socket;
+    socket.binaryType = 'arraybuffer';
+    const timeout = setTimeout(() => settle(new Error('The Wisp gateway did not respond.')), 15000);
+    let settled = false;
+    function settle(error) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      socket.close();
+      run.gatewayCheck = undefined;
+      if (error) reject(error);
+      else resolve();
+    }
+    socket.addEventListener('message', ({data}) => {
+      const bytes = data instanceof ArrayBuffer && new Uint8Array(data);
+      settle(bytes && bytes.length >= 9 && bytes[0] === 3 && !bytes.subarray(1, 5).some(Boolean)
+        ? undefined : new Error('This endpoint did not send a Wisp v1 greeting.'));
+    }, {once: true});
+    socket.addEventListener('error', () => settle(new Error('Could not connect to the Wisp gateway. For the loopback relay, check that it is running and allow local network access.')), {once: true});
+    socket.addEventListener('close', () => settle(new Error('The Wisp gateway closed the connection.')), {once: true});
+  });
+}
+
 async function start(run, server, args) {
   const { kernel, compositor } = runtime;
   run.audio = kernel.createAudioOut({
@@ -54,10 +81,17 @@ async function start(run, server, args) {
   run.audio.resume();
   run.microphone = kernel.createAudioIn();
   run.camera = kernel.createCamera();
+  if (server) {
+    status.textContent = 'Connecting to the Wisp gateway…';
+    try { await checkGateway(run, server); }
+    catch (error) { finish(run, error.message); return; }
+    if (active !== run) return;
+    status.textContent = 'Starting Linux and fetching the Orbit runtime…';
+  }
   run.vm = await kernel.createKernel({
     worker: true, cpus: 2, memoryMiB: 1536, shm: true,
     distro: './runtime/debian.erofs',
-    disks: [{kind: 'http', url: './runtime/orbit.ext4', chunkSize: 1024 * 1024, prefetch: false}],
+    disks: [{kind: 'http', url: './runtime/orbit.ext4', chunkSize: 4 * 1024 * 1024, prefetch: false}],
     net: server ? {kind: 'net', backend: {kind: 'wisp', servers: [server]}} : undefined,
     sound: run.audio, soundIn: run.microphone, camera: run.camera
   });
@@ -78,13 +112,14 @@ async function start(run, server, args) {
     },
     onWindowsChange() {
       if (active === run && run.display?.windows().length)
-        status.textContent = server ? 'Orbit is ready. Open your invite in the launcher.' : 'Orbit is ready in offline mode.';
+        status.textContent = server ? 'Orbit is ready. Continue in the guest window.' : 'Orbit is ready in offline mode.';
     }
   });
   if (active !== run) return run.display.dispose();
   status.textContent = 'Starting the Orbit launcher…';
   const orbit = await run.vm.spawn('/usr/lib/kw/bin/wland', [
-    '/opt/Orbit-linux-arm64/Orbit', '--ozone-platform=wayland', '--disable-gpu', ...args
+    '/opt/Orbit-linux-arm64/Orbit', '--ozone-platform=wayland', '--disable-gpu',
+    '--orbit-unkernel', '--disable-dev-shm-usage', '--user-data-dir=/tmp/orbit-preview', ...args
   ]);
   void orbit.output.pipeTo(new WritableStream({write() {}})).catch(() => {});
   void orbit.ended.then(result => finish(run, result.code === 0 ? 'Orbit closed.' : 'Orbit exited before the preview could continue.'));
@@ -97,9 +132,8 @@ form.addEventListener('submit', event => {
   let server;
   let args;
   try {
-    server = gatewayUrl(gateway.value);
     args = inviteArgument(invite.value);
-    if (args.length && !server) throw new Error('Enter a Wisp gateway to open a room invite.');
+    server = gatewayUrl(gateway.value) ?? (args.length ? 'ws://127.0.0.1:8788/' : null);
   }
   catch (error) { status.textContent = error.message; return; }
   const run = {};

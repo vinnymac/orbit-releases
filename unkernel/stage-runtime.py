@@ -35,10 +35,10 @@ def main():
     root = Path(__file__).resolve().parent.parent / ".unkernel-runtime"
     assets = root / "assets"
     blocks = assets / "blocks"
-    blocks.mkdir(parents=True)
+    blocks.mkdir(parents=True, exist_ok=True)
     for package, directory in [("unkernel", "sdk"), ("wland", "wland")]:
         sdk = args.node_modules / package
-        shutil.copytree(sdk / "dist", assets / directory)
+        shutil.copytree(sdk / "dist", assets / directory, dirs_exist_ok=True)
         for notice in ("LICENSE", "LICENSE-MIT", "LICENSE-MPL", "THIRD-PARTY.md"):
             if (sdk / notice).is_file():
                 shutil.copyfile(sdk / notice, assets / directory / notice)
@@ -48,7 +48,13 @@ def main():
         "Orbit-Linux-arm64.tar.gz": args.archive,
     }
     manifest = {name: stage(path, blocks) for name, path in inputs.items()}
-    (root / "manifest.json").write_text(json.dumps(manifest))
+    pending_manifest = root / "manifest.pending.json"
+    pending_manifest.write_text(json.dumps(manifest))
+    pending_manifest.replace(root / "manifest.json")
+    present = {key for entry in manifest.values() for key in entry["chunks"] if key}
+    for block in blocks.glob("*.bin"):
+        if block.stem not in present:
+            block.unlink()
     (assets / "SHA256SUMS").write_text(
         "".join(f"{entry['sha256']}  {name}\n" for name, entry in manifest.items())
     )
