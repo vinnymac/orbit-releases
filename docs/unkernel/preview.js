@@ -79,7 +79,10 @@ function checkGateway(run, url) {
       settle(bytes && bytes.length >= 9 && bytes[0] === 3 && !bytes.subarray(1, 5).some(Boolean)
         ? undefined : new Error('This endpoint did not send a Wisp v1 greeting.'));
     }, {once: true});
-    socket.addEventListener('error', () => settle(new Error('Could not connect to the Wisp gateway. For the loopback relay, check that it is running and allow local network access.')), {once: true});
+    const connectionError = url.startsWith('ws:')
+      ? 'Could not connect to the local Wisp relay. Check that it is running and allow local network access.'
+      : 'Could not connect to the Wisp gateway. Check the full WebSocket URL, including any password in its path.';
+    socket.addEventListener('error', () => settle(new Error(connectionError)), {once: true});
     socket.addEventListener('close', () => settle(new Error('The Wisp gateway closed the connection.')), {once: true});
   });
 }
@@ -124,8 +127,10 @@ async function start(run, server, args) {
       close: file => void file.close()
     },
     onWindowsChange() {
-      if (active === run && run.display?.windows().length)
-        status.textContent = server ? 'Orbit is ready. Continue in the guest window.' : 'Orbit is ready in offline mode.';
+      if (active !== run || !run.display?.windows().length) return;
+      gateway.value = '';
+      invite.value = '';
+      status.textContent = server ? 'Orbit is ready. Continue in the guest window.' : 'Orbit is ready in offline mode.';
     }
   });
   if (active !== run) return run.display.dispose();
@@ -154,10 +159,8 @@ form.addEventListener('submit', event => {
   launch.disabled = true;
   gateway.disabled = true;
   gatewayVisibility.disabled = true;
-  gateway.value = '';
   showGateway(false);
   invite.disabled = true;
-  invite.value = '';
   stop.hidden = false;
   status.textContent = 'Starting Linux and fetching the Orbit runtime…';
   void start(run, server, args).catch(() => {
