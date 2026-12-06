@@ -1,37 +1,16 @@
 const form = document.querySelector('form');
-const invite = document.querySelector('#invite');
-const temporaryRoomHelp = document.querySelector('#temporary-room-help');
 const gateway = document.querySelector('#gateway');
-const gatewayOptions = document.querySelector('#gateway-options');
 const gatewayVisibility = document.querySelector('#gateway-visibility');
-const launch = document.querySelector('.actions [type=submit]');
+const launch = document.querySelector('#launch');
 const offline = document.querySelector('#offline');
 const status = document.querySelector('#status');
 const desktop = document.querySelector('#desktop');
 const sound = document.querySelector('#sound');
 const stop = document.querySelector('#stop');
-const meetingOrigin = 'https://meet.vinnymac.dev';
 const defaultGateway = new URL('./wisp', location.href);
 defaultGateway.protocol = 'wss:';
 let active;
 let runtime;
-
-function roomInvite(value) {
-  if (!value.trim()) return null;
-  const url = URL.parse(value.trim());
-  if (!url || url.protocol !== 'https:' || url.username || url.password)
-    throw new Error('Enter an HTTPS Orbit room invite.');
-  return url;
-}
-
-function updateRelayHelp() {
-  const url = URL.parse(invite.value.trim());
-  temporaryRoomHelp.hidden = url?.protocol !== 'https:' ||
-    !url.hostname.endsWith('.trycloudflare.com');
-}
-
-invite.addEventListener('input', updateRelayHelp);
-updateRelayHelp();
 
 function showGateway(visible) {
   gateway.type = visible ? 'text' : 'password';
@@ -67,7 +46,6 @@ function finish(run, message) {
   offline.disabled = false;
   gateway.disabled = false;
   gatewayVisibility.disabled = false;
-  invite.disabled = false;
   desktop.parentElement.classList.remove('running');
   status.textContent = message;
 }
@@ -94,7 +72,7 @@ function checkGateway(run, url) {
         ? undefined : new Error('This endpoint did not send a Wisp v1 greeting.'));
     }, {once: true});
     const connectionError = url === defaultGateway.href
-      ? 'Could not connect to Orbit’s Wisp gateway. Try again or choose another gateway in Connection options.'
+      ? 'Could not connect to Orbit’s Wisp gateway. Try again or choose another gateway in Advanced.'
       : url.startsWith('ws:')
       ? 'Could not connect to the local Wisp relay. Check that it is running and allow local network access.'
       : 'Could not connect to the Wisp gateway. Check the full WebSocket URL, including any password in its path.';
@@ -103,7 +81,7 @@ function checkGateway(run, url) {
   });
 }
 
-async function start(run, server, args) {
+async function start(run, server) {
   const { kernel, compositor } = runtime;
   run.audio = kernel.createAudioOut({
     onChange: state => { if (active === run) sound.hidden = state !== 'waiting'; }
@@ -145,16 +123,14 @@ async function start(run, server, args) {
     onWindowsChange() {
       if (active !== run || !run.display?.windows().length) return;
       gateway.value = '';
-      invite.value = '';
-      updateRelayHelp();
       status.textContent = server ? 'Orbit is ready. Continue in the guest window.' : 'Orbit is ready in offline mode.';
     }
   });
   if (active !== run) return run.display.dispose();
-  status.textContent = args.length ? 'Opening the room invite…' : 'Starting the Orbit launcher…';
+  status.textContent = 'Starting the Orbit launcher…';
   const orbit = await run.vm.spawn('/usr/lib/kw/bin/wland', [
     '/opt/Orbit-linux-arm64/Orbit', '--ozone-platform=wayland', '--disable-gpu',
-    '--orbit-unkernel', '--disable-dev-shm-usage', '--user-data-dir=/tmp/orbit-preview', ...args
+    '--orbit-unkernel', '--disable-dev-shm-usage', '--user-data-dir=/tmp/orbit-preview'
   ]);
   void orbit.output.pipeTo(new WritableStream({write() {}})).catch(() => {});
   void orbit.ended.then(result => finish(run, result.code === 0 ? 'Orbit closed.' : 'Orbit exited before the preview could continue.'));
@@ -165,23 +141,8 @@ form.addEventListener('submit', event => {
   event.preventDefault();
   if (active || !runtime) return;
   let server;
-  const args = [];
   try {
-    if (event.submitter !== offline) {
-      const room = roomInvite(invite.value);
-      const customGateway = gatewayUrl(gateway.value);
-      if (room && room.origin !== meetingOrigin && !customGateway) {
-        gatewayOptions.open = true;
-        gateway.focus();
-        throw new Error('Enter a custom Wisp gateway for this room host.');
-      }
-      server = customGateway ?? defaultGateway.href;
-      if (room) {
-        const deepLink = new URL('orbit://join');
-        deepLink.searchParams.set('invite', room.href);
-        args.push(deepLink.href);
-      }
-    }
+    if (event.submitter !== offline) server = gatewayUrl(gateway.value) ?? defaultGateway.href;
   }
   catch (error) { status.textContent = error.message; return; }
   const run = {};
@@ -191,10 +152,9 @@ form.addEventListener('submit', event => {
   gateway.disabled = true;
   gatewayVisibility.disabled = true;
   showGateway(false);
-  invite.disabled = true;
   stop.hidden = false;
   status.textContent = 'Starting Linux and fetching the Orbit runtime…';
-  void start(run, server, args).catch(() => {
+  void start(run, server).catch(() => {
     finish(run, 'Could not start the preview. Check your browser and network, then try again.');
   });
 });
@@ -212,7 +172,7 @@ if (!crossOriginIsolated || !WebAssembly.Suspending || !WebAssembly.promising) {
     runtime = {kernel, compositor};
     launch.disabled = false;
     offline.disabled = false;
-    status.textContent = 'Ready to start.';
+    status.textContent = '';
   } catch (error) {
     console.error(error);
     status.textContent = 'The preview runtime could not be loaded.';

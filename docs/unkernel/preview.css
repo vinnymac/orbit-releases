@@ -4,6 +4,7 @@
 .setup pre { white-space: pre-wrap; }
 .setup form { display: grid; gap: .6rem; }
 .setup form p { margin: 0; }
+#status:empty { display: none; }
 .gateway-options { display: grid; gap: .6rem; margin-top: .6rem; }
 .gateway-options > button { justify-self: start; }
 .setup input, .gateway-field button, .actions button:not(.button) {
@@ -29,6 +30,6 @@
 }
 
 .running .setup { padding: .35rem 0; max-width: none; }
-.running .setup > :not(form, #status), .running form > :not(.actions) { display: none; }
+.running .setup > :not(form), .running form > :not(.actions, #status) { display: none; }
 .running button[type=submit] { display: none; }
 .running #desktop { height: max(640px, calc(100dvh - 9rem)); }

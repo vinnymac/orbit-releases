@@ -12,7 +12,8 @@ at `/unkernel/wisp` connects to Fly and accepts TLS streams for
 The downloads Worker authenticates to Fly using its `FLY_WISP_PASSWORD` secret.
 Set that secret with `npx wrangler@4.171.0 secret put FLY_WISP_PASSWORD` before
 deploying the default gateway. The preview also accepts a custom gateway in
-Connection options, which offers a separate offline launch. The loopback relay
+Advanced, which offers a separate offline launch. Paste a room invite in the
+guest launcher after Orbit opens. The loopback relay
 permits TCP to the exact endpoints you provide, so list the room HTTPS endpoint
 and any external TURN-over-TCP endpoints the room uses. For Orbit's HTTPS media
 bridge, the room HTTPS endpoint carries signaling and media. The room host

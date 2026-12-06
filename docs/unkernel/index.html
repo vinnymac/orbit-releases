@@ -16,43 +16,35 @@
   <main class="wrap">
     <section class="setup">
       <h1>Orbit on Unkernel</h1>
-      <p>Run the Linux arm64 guest in this tab.</p>
+      <p>Launch Orbit in this tab and paste your meeting invite in the app. The default connection works with rooms at meet.vinnymac.dev.</p>
       <form autocomplete="off">
-        <label for="invite">Room invite (optional)</label>
-        <input id="invite" type="url" spellcheck="false" autocapitalize="none" placeholder="https://meet.vinnymac.dev/?room=Studio" aria-describedby="invite-help">
-        <p id="invite-help">Invites from meet.vinnymac.dev use Orbit’s Wisp gateway automatically.</p>
-        <p id="temporary-room-help" hidden>For audio and video on a temporary public link, ask the host to enable <strong>Cloudflare relay</strong> under <strong>Customize</strong> before starting the room.</p>
+        <div class="actions">
+          <button type="submit" id="launch" class="button" disabled>Launch Orbit</button>
+          <button type="button" id="sound" hidden>Enable sound</button>
+          <button type="button" id="stop" hidden>Stop Orbit</button>
+        </div>
+        <p id="status" role="status">Loading preview controls…</p>
         <details id="gateway-options">
-          <summary>Connection options</summary>
+          <summary>Advanced</summary>
           <div class="gateway-options">
             <label for="gateway">Custom Wisp gateway (optional)</label>
             <div class="gateway-field">
               <input id="gateway" type="password" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="wss://gateway.example/" aria-describedby="gateway-help">
               <button type="button" id="gateway-visibility" aria-controls="gateway" aria-label="Show gateway URL">Show</button>
             </div>
-            <p id="gateway-help">Use a custom gateway for rooms on other hosts. Paste the full <code>wss://</code> URL, including any password in its path.</p>
-            <button type="submit" id="offline" class="button" formnovalidate disabled>Launch offline</button>
+            <p id="gateway-help">For rooms on other hosts, paste the full <code>wss://</code> URL, including any password in its path. Ask the room host for TURN over TCP or Orbit’s HTTPS media bridge.</p>
+            <button type="submit" id="offline" class="button" disabled>Launch offline</button>
+            <details>
+              <summary>Use a local gateway</summary>
+              <p>Download the <a href="./relay.py" download>local relay</a> and start it with the hostname and port from your invite, followed by any TURN-over-TCP endpoints for the room.</p>
+              <pre>uv run relay.py meet.example.org:443</pre>
+              <p>Enter <code>ws://127.0.0.1:8788/</code> as the custom gateway. Allow local network access if Chrome asks.</p>
+            </details>
+            <p><a href="./runtime/Orbit-Linux-arm64.tar.gz" download>Download Orbit for Linux arm64</a> · <a href="./runtime/SHA256SUMS">SHA-256 checksums</a></p>
           </div>
         </details>
-        <div class="actions">
-          <button type="submit" class="button" disabled>Launch Orbit</button>
-          <button type="button" id="sound" hidden>Enable sound</button>
-          <button type="button" id="stop" hidden>Stop Orbit</button>
-        </div>
       </form>
-      <p id="status" role="status">Loading preview controls…</p>
       <noscript>JavaScript is required to run Orbit in this tab.</noscript>
-      <p><a href="./runtime/Orbit-Linux-arm64.tar.gz" download>Download Orbit for Linux arm64</a> · <a href="./runtime/SHA256SUMS">SHA-256 checksums</a></p>
-      <details>
-        <summary>Connect audio and video</summary>
-        <p>Rooms at meet.vinnymac.dev use Orbit’s coturn relay for guest audio and video. For other rooms, ask the host for TURN over TCP or Orbit’s HTTPS media bridge.</p>
-      </details>
-      <details>
-        <summary>Connect from this computer</summary>
-        <p>Use your own Wisp server, or download the <a href="./relay.py" download>local test relay</a>. Start it with the hostname and port from your invite, followed by any TURN-over-TCP endpoints your host uses.</p>
-        <pre>uv run relay.py meet.example.org:443</pre>
-        <p>Under <strong>Connection options</strong>, enter <code>ws://127.0.0.1:8788/</code> as the custom gateway. Paste your invite and choose Launch Orbit. If Chrome asks for local network access, allow it for this site.</p>
-      </details>
     </section>
     <div id="desktop" aria-label="Orbit desktop" hidden></div>
   </main>
