@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="./preview.css">
+  <script type="module" src="./preview.js"></script>
+  <title>Unkernel preview · Orbit</title>
+</head>
+<body>
+  <header class="wrap nav"><a class="brand" href="/"><img src="/icon.svg" alt="" width="34" height="34">Orbit</a></header>
+  <main class="wrap">
+    <section class="setup">
+      <h1>Orbit on Unkernel</h1>
+      <p>Run the Linux arm64 guest in this tab.</p>
+      <form autocomplete="off">
+        <label for="invite">Room invite (optional)</label>
+        <input id="invite" type="url" spellcheck="false" autocapitalize="none" placeholder="https://meet.example.org/?room=Studio">
+        <label for="gateway">Wisp gateway URL</label>
+        <input id="gateway" type="url" spellcheck="false" autocapitalize="none" placeholder="wss://gateway.example/" aria-describedby="gateway-help">
+        <p id="gateway-help">Leave blank to try the launcher offline. Joining needs a reachable Wisp gateway and a room with TURN over TCP or Orbit’s HTTPS media bridge.</p>
+        <div class="actions">
+          <button type="submit" class="button" disabled>Launch Orbit</button>
+          <button type="button" id="sound" hidden>Enable sound</button>
+          <button type="button" id="stop" hidden>Stop Orbit</button>
+        </div>
+      </form>
+      <p id="status" role="status">Loading preview controls…</p>
+      <noscript>JavaScript is required to run Orbit in this tab.</noscript>
+      <p><a href="./runtime/Orbit-Linux-arm64.tar.gz" download>Download Orbit for Linux arm64</a> · <a href="./runtime/SHA256SUMS">SHA-256 checksums</a></p>
+      <details>
+        <summary>Connect from this computer</summary>
+        <p>Use your own Wisp server, or download the <a href="./relay.py" download>local test relay</a>. Start it with the hostname and port from your invite, followed by any TURN-over-TCP endpoints your host uses.</p>
+        <pre>uv run relay.py meet.example.org:443</pre>
+        <p>Enter <code>ws://127.0.0.1:8788/</code> as the Wisp gateway. If Chrome asks for local network access, allow it for this site.</p>
+      </details>
+    </section>
+    <div id="desktop" aria-label="Orbit desktop" hidden></div>
+  </main>
+</body>
+</html>

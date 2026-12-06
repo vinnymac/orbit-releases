@@ -1,0 +1,30 @@
+.setup { padding: 2rem 0 1.25rem; max-width: 48rem; }
+.setup h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.5rem); }
+.setup p { margin: .75rem 0; }
+.setup pre { white-space: pre-wrap; }
+.setup form { display: grid; gap: .6rem; }
+.setup form p { margin: 0; }
+.setup input, .actions button:not(.button) {
+  background: #191923;
+  color: #f6f3ff;
+  border: 1px solid #625a78;
+  border-radius: .55rem;
+  padding: .65rem .8rem;
+  font: inherit;
+}
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.actions button { cursor: pointer; }
+.actions button:disabled { opacity: .55; cursor: default; }
+#desktop {
+  position: relative;
+  height: max(640px, 78vh);
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #181724;
+  margin-bottom: 2rem;
+}
+
+.running .setup { padding: .35rem 0; max-width: none; }
+.running .setup > :not(form, #status), .running form > :not(.actions) { display: none; }
+.running button[type=submit] { display: none; }
+.running #desktop { height: max(640px, calc(100dvh - 9rem)); }

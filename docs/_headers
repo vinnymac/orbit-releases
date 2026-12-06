@@ -12,3 +12,11 @@
 /join/*
   Referrer-Policy: no-referrer
   Content-Security-Policy: frame-ancestors 'none'; form-action 'none'; base-uri 'none'
+
+/unkernel/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: same-origin
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' wss: ws://127.0.0.1:*; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
