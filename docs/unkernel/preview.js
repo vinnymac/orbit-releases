@@ -1,6 +1,7 @@
 const form = document.querySelector('form');
 const invite = document.querySelector('#invite');
 const gateway = document.querySelector('#gateway');
+const gatewayVisibility = document.querySelector('#gateway-visibility');
 const launch = form.querySelector('[type=submit]');
 const status = document.querySelector('#status');
 const desktop = document.querySelector('#desktop');
@@ -18,6 +19,15 @@ function inviteArgument(value) {
   deepLink.searchParams.set('invite', url.href);
   return [deepLink.href];
 }
+
+function showGateway(visible) {
+  gateway.type = visible ? 'text' : 'password';
+  const label = visible ? 'Hide' : 'Show';
+  gatewayVisibility.textContent = label;
+  gatewayVisibility.setAttribute('aria-label', label + ' gateway URL');
+}
+
+gatewayVisibility.addEventListener('click', () => showGateway(gateway.type === 'password'));
 
 function gatewayUrl(value) {
   if (!value.trim()) return null;
@@ -42,6 +52,7 @@ function finish(run, message) {
   stop.hidden = true;
   launch.disabled = false;
   gateway.disabled = false;
+  gatewayVisibility.disabled = false;
   invite.disabled = false;
   desktop.parentElement.classList.remove('running');
   status.textContent = message;
@@ -142,7 +153,9 @@ form.addEventListener('submit', event => {
   active = run;
   launch.disabled = true;
   gateway.disabled = true;
+  gatewayVisibility.disabled = true;
   gateway.value = '';
+  showGateway(false);
   invite.disabled = true;
   invite.value = '';
   stop.hidden = false;

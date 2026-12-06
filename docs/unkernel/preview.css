@@ -4,7 +4,7 @@
 .setup pre { white-space: pre-wrap; }
 .setup form { display: grid; gap: .6rem; }
 .setup form p { margin: 0; }
-.setup input, .actions button:not(.button) {
+.setup input, .gateway-field button, .actions button:not(.button) {
   background: #191923;
   color: #f6f3ff;
   border: 1px solid #625a78;
@@ -12,6 +12,8 @@
   padding: .65rem .8rem;
   font: inherit;
 }
+.gateway-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }
+.gateway-field button { min-width: 4rem; cursor: pointer; }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .actions button { cursor: pointer; }
 .actions button:disabled { opacity: .55; cursor: default; }
