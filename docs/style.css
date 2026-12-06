@@ -107,3 +107,8 @@ h2 { font-size: clamp(39px, 5vw, 72px); line-height: 1.08; font-weight: 510; let
 @media(max-width:720px) { .demo { grid-template-columns: 1fr; } .demo p { max-width: 52ch; } }
 
 .web-join { color: var(--lilac); text-decoration: underline; text-underline-offset: .16em; }
+
+.browser-join { margin-top: clamp(32px, 5vw, 56px); padding-top: 24px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; }
+.browser-join h3 { font-size: 20px; font-weight: 570; }
+.browser-join p { margin: 4px 0 0; color: var(--muted); }
+.browser-join a { display: inline-flex; gap: .4em; align-items: center; min-height: 44px; }
