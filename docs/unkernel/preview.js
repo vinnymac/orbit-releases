@@ -90,6 +90,8 @@ async function start(run, server, args) {
   }
   run.vm = await kernel.createKernel({
     worker: true, cpus: 2, memoryMiB: 1536, shm: true,
+    // Some Wisp servers carry their password in the connection URL.
+    log() {},
     distro: './runtime/debian.erofs',
     disks: [{kind: 'http', url: './runtime/orbit.ext4', chunkSize: 4 * 1024 * 1024, prefetch: false}],
     net: server ? {kind: 'net', backend: {kind: 'wisp', servers: [server]}} : undefined,
@@ -140,12 +142,12 @@ form.addEventListener('submit', event => {
   active = run;
   launch.disabled = true;
   gateway.disabled = true;
+  gateway.value = '';
   invite.disabled = true;
   invite.value = '';
   stop.hidden = false;
   status.textContent = 'Starting Linux and fetching the Orbit runtime…';
-  void start(run, server, args).catch(error => {
-    console.error(error);
+  void start(run, server, args).catch(() => {
     finish(run, 'Could not start the preview. Check your browser and network, then try again.');
   });
 });

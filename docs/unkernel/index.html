@@ -21,7 +21,7 @@
         <label for="invite">Room invite (optional)</label>
         <input id="invite" type="url" spellcheck="false" autocapitalize="none" placeholder="https://meet.example.org/?room=Studio">
         <label for="gateway">Custom Wisp gateway (optional)</label>
-        <input id="gateway" type="url" spellcheck="false" autocapitalize="none" placeholder="wss://gateway.example/" aria-describedby="gateway-help">
+        <input id="gateway" type="password" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="wss://gateway.example/" aria-describedby="gateway-help">
         <p id="gateway-help">Room invites use the local relay by default. Leave both fields blank to try the launcher offline. For media, use a room with TURN over TCP or Orbit’s HTTPS media bridge.</p>
         <div class="actions">
           <button type="submit" class="button" disabled>Launch Orbit</button>
