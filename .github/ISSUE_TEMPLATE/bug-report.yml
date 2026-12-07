@@ -1,0 +1,34 @@
+name: Bug report
+description: Report something that is not working in Orbit.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: Please do not include room links, credentials, transcripts, or other private information. For feature requests, use Discussions.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe what went wrong and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: List the steps needed to reproduce the problem.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Orbit version
+  - type: input
+    id: platform
+    attributes:
+      label: Operating system and device
+  - type: textarea
+    id: details
+    attributes:
+      label: Additional details
+      description: Add any relevant screenshots or diagnostics after removing private information.
