@@ -6,6 +6,10 @@ on:
         description: Existing signed Orbit release draft tag
         type: string
         required: true
+      publish:
+        description: Sign the finished manifest and publish the existing beta draft
+        type: boolean
+        default: false
   repository_dispatch:
     types: [orbit-draft-ready]
 
@@ -146,3 +150,37 @@ jobs:
           )
           for file in "${assets[@]}"; do test -s "$file"; done
           gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber "${assets[@]}"
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    needs: stage
+    runs-on: ubuntu-24.04
+    environment: release-signing
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Snapshot the draft and signed inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/orbit-inputs" "$RUNNER_TEMP/orbit-sealed"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/orbit-inputs" \
+            --pattern SHA256SUMS --pattern SHA256SUMS.sig
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            jq -e --arg tag "$RELEASE_TAG" '[.[][] | select(.tag_name == $tag and .draft)] | if length == 1 then .[0] else error("Expected one draft") end'               > "$RUNNER_TEMP/orbit-release.json"
+      - name: Sign the complete release manifest
+        env:
+          ORBIT_UPDATE_SIGNING_KEY: ${{ secrets.ORBIT_UPDATE_SIGNING_KEY }}
+        run: |
+          node packaging/linux/seal-release.cjs "$RELEASE_TAG" "$RUNNER_TEMP/orbit-release.json"             "$RUNNER_TEMP/orbit-inputs" "$RUNNER_TEMP/orbit-sealed"
+      - name: Publish the signed beta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber             "$RUNNER_TEMP/orbit-sealed/SHA256SUMS" "$RUNNER_TEMP/orbit-sealed/SHA256SUMS.sig"
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest=false
