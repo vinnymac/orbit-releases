@@ -34,6 +34,8 @@ const signature = Buffer.from(readFileSync(join(input, 'SHA256SUMS.sig'), 'ascii
 assert(original.length <= 8192);
 assert(verify(null, Buffer.concat([prefix, original]), key, signature), 'Invalid input manifest');
 const entries = original.toString('ascii').trimEnd().split('\n');
+const packageDigests = JSON.parse(process.env.ORBIT_PACKAGE_DIGESTS);
+assert.deepEqual(Object.keys(packageDigests).sort(), [...distro].sort());
 const lines = [...desktop, ...distro].sort().map(name => {
   const asset = release.assets.find(item => item.name === name);
   assert.equal(asset.state, 'uploaded', name);
@@ -41,6 +43,8 @@ const lines = [...desktop, ...distro].sort().map(name => {
   const line = asset.digest.slice(7) + '  ' + name;
   if (desktop.includes(name)) {
     assert.deepEqual(entries.filter(entry => entry.slice(66) === name), [line], name);
+  } else {
+    assert.equal(packageDigests[name], asset.digest, name);
   }
   return line;
 });

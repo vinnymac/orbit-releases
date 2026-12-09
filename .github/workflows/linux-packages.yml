@@ -125,6 +125,8 @@ jobs:
 
   stage:
     needs: [package, gentoo]
+    outputs:
+      digests: ${{ steps.attach.outputs.digests }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -135,6 +137,7 @@ jobs:
           path: packages
           merge-multiple: true
       - name: Attach packages to the existing draft
+        id: attach
         working-directory: packages
         env:
           GH_TOKEN: ${{ github.token }}
@@ -150,6 +153,8 @@ jobs:
           )
           for file in "${assets[@]}"; do test -s "$file"; done
           gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber "${assets[@]}"
+          digests=$(sha256sum "${assets[@]}" | jq -Rnc '[inputs | split("  ") | {key: .[1], value: ("sha256:" + .[0])}] | from_entries')
+          printf 'digests=%s\n' "$digests" >> "$GITHUB_OUTPUT"
 
   publish:
     if: github.event_name == 'workflow_dispatch' && inputs.publish
@@ -175,6 +180,7 @@ jobs:
       - name: Sign the complete release manifest
         env:
           ORBIT_UPDATE_SIGNING_KEY: ${{ secrets.ORBIT_UPDATE_SIGNING_KEY }}
+          ORBIT_PACKAGE_DIGESTS: ${{ needs.stage.outputs.digests }}
         run: |
           node packaging/linux/seal-release.cjs "$RELEASE_TAG" "$RUNNER_TEMP/orbit-release.json"             "$RUNNER_TEMP/orbit-inputs" "$RUNNER_TEMP/orbit-sealed"
       - name: Publish the signed beta
