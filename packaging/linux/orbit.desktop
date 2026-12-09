@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Orbit
+Comment=Host or join a private video call
+Exec=/usr/bin/orbit -- %u
+Icon=dev.vinnymac.orbit
+Type=Application
+Categories=Network;VideoConference;
+MimeType=x-scheme-handler/orbit;
+StartupWMClass=Orbit

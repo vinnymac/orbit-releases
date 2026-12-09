@@ -1,0 +1,124 @@
+name: Package Linux releases
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing signed Orbit release draft tag
+        type: string
+        required: true
+  repository_dispatch:
+    types: [orbit-draft-ready]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-packages-${{ inputs.tag || github.event.client_payload.tag }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.event.client_payload.tag }}
+
+jobs:
+  fetch:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch binaries already intended for public distribution
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$ ]]
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft | grep -qx true
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir inputs \
+            --pattern Orbit-Linux-x64.tar.gz --pattern Orbit-Linux-arm64.tar.gz \
+            --pattern SHA256SUMS --pattern SHA256SUMS.sig
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: signed-linux-inputs
+          path: inputs/
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  package:
+    needs: fetch
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        arch: [x64, arm64]
+    env:
+      ORBIT_ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: signed-linux-inputs
+          path: inputs
+      - name: Install packaging and inspection tools
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location -o /tmp/nfpm.tar.gz \
+            https://github.com/goreleaser/nfpm/releases/download/v2.49.1/nfpm_2.49.1_Linux_x86_64.tar.gz
+          printf '%s  %s\n' 381db5efc5b65219f14b91aae0493577191ac399d1108abd5d1387a6ff900dd6 /tmp/nfpm.tar.gz | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/nfpm"
+          tar -xzf /tmp/nfpm.tar.gz -C "$RUNNER_TEMP/nfpm" nfpm
+          printf '%s\n' "$RUNNER_TEMP/nfpm" >> "$GITHUB_PATH"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends rpm libarchive-tools desktop-file-utils
+      - name: Build and inspect packages
+        run: |
+          set -euo pipefail
+          desktop-file-validate packaging/linux/orbit.desktop
+          packaging/linux/package.sh "$RELEASE_TAG" "$ORBIT_ARCH" inputs packages
+          case "$ORBIT_ARCH" in
+            x64) deb=amd64; arch=x86_64 ;;
+            arm64) deb=arm64; arch=aarch64 ;;
+          esac
+          dpkg-deb --field packages/*.deb Architecture | grep -Fx "$deb"
+          rpm -qp --queryformat '%{ARCH}\n' packages/*.rpm | grep -Fx "$arch"
+          bsdtar -xOf packages/*.pkg.tar.zst .PKGINFO | grep -Fx "arch = $arch"
+          for archive in packages/*; do
+            bsdtar -tf "$archive" > "$RUNNER_TEMP/files"
+            grep -Eq '^([.]/|/)?opt/orbit/Orbit$' "$RUNNER_TEMP/files"
+            grep -Eq '^([.]/|/)?usr/share/applications/dev.vinnymac.orbit.desktop$' "$RUNNER_TEMP/files"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-packages-${{ matrix.arch }}
+          path: packages/
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  stage:
+    needs: package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: linux-packages-*
+          path: packages
+          merge-multiple: true
+      - name: Attach packages to the existing draft
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft | grep -qx true
+          version=${RELEASE_TAG#v}
+          assets=(
+            "orbit_${version}-1_amd64.deb" "orbit_${version}-1_arm64.deb"
+            "orbit-$version-1.x86_64.rpm" "orbit-$version-1.aarch64.rpm"
+            "orbit-$version-1-x86_64.pkg.tar.zst" "orbit-$version-1-aarch64.pkg.tar.zst"
+          )
+          for file in "${assets[@]}"; do test -s "$file"; done
+          gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber "${assets[@]}"
