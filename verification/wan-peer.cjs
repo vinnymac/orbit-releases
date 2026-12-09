@@ -25,6 +25,8 @@ async function readMedia() {
   return {
     connection:peer.connectionState, ice:peer.iceConnectionState, gathering:peer.iceGatheringState,
     localType:local?.candidateType, remoteType:remote?.candidateType, transport:local?.relayProtocol,
+    localRelayCandidates:records.filter(row => row.type === 'local-candidate' && row.candidateType === 'relay').length,
+    remoteRelayCandidates:records.filter(row => row.type === 'remote-candidate' && row.candidateType === 'relay').length,
     errors:window.orbitProbeIceErrors.slice(0, 16), media
   };
 }
@@ -71,9 +73,10 @@ async function run() {
     console.log('Joined the isolated room. Waiting for the other peer.');
     stage = 'checking two-way relayed audio and video';
     const deadline = Date.now() + 180000;
-    let before, stats;
+    let before, last;
     while (Date.now() < deadline) {
-      stats = await page.evaluate(readMedia);
+      const stats = await page.evaluate(readMedia);
+      if (stats) last = stats;
       if (stats?.connection === 'connected' && stats.localType === 'relay' && stats.remoteType === 'relay' &&
           (relay === 'tls' ? ['tls','tcp'].includes(stats.transport) : stats.transport === 'udp') &&
           Object.values(stats.media).every(kind => Object.values(kind).every(count => count > 0))) {
@@ -87,7 +90,7 @@ async function run() {
       }
       await delay(1000);
     }
-    console.error(JSON.stringify(stats));
+    console.error(JSON.stringify(last));
     assert.fail('No advancing bidirectional relayed media');
   } catch {
     console.error('Public call verification failed while ' + stage + '.');
