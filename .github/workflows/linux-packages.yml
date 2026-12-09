@@ -84,7 +84,10 @@ jobs:
           rpm -qp --queryformat '%{ARCH}\n' packages/*.rpm | grep -Fx "$arch"
           bsdtar -xOf packages/*.pkg.tar.zst .PKGINFO | grep -Fx "arch = $arch"
           for archive in packages/*; do
-            bsdtar -tf "$archive" > "$RUNNER_TEMP/files"
+            case "$archive" in
+              *.deb) dpkg-deb --fsys-tarfile "$archive" | tar -tf - > "$RUNNER_TEMP/files" ;;
+              *) bsdtar -tf "$archive" > "$RUNNER_TEMP/files" ;;
+            esac
             grep -Eq '^([.]/|/)?opt/orbit/Orbit$' "$RUNNER_TEMP/files"
             grep -Eq '^([.]/|/)?usr/share/applications/dev.vinnymac.orbit.desktop$' "$RUNNER_TEMP/files"
           done
