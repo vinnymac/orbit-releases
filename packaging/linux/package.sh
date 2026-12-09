@@ -27,6 +27,15 @@ PY
 export ORBIT_ARCH=$platform_arch ORBIT_VERSION=${tag#v} ORBIT_PAYLOAD="$work/Orbit-linux-$arch/"
 test -x "${ORBIT_PAYLOAD}Orbit"
 test -f "${ORBIT_PAYLOAD}resources/app.asar"
-nfpm package -p deb -t "$output/orbit_${ORBIT_VERSION}-1_$platform_arch.deb"
-nfpm package -p rpm -t "$output/orbit-$ORBIT_VERSION-1.$distro_arch.rpm"
-nfpm package -p archlinux -t "$output/orbit-$ORBIT_VERSION-1-$distro_arch.pkg.tar.zst"
+python3 - "$work/nfpm.yaml" <<'PYTHON'
+import os
+import sys
+from pathlib import Path
+from string import Template
+
+template = Template(Path("nfpm.yaml").read_text())
+Path(sys.argv[1]).write_text(template.substitute(os.environ))
+PYTHON
+nfpm package -f "$work/nfpm.yaml" -p deb -t "$output/orbit_${ORBIT_VERSION}-1_$platform_arch.deb"
+nfpm package -f "$work/nfpm.yaml" -p rpm -t "$output/orbit-$ORBIT_VERSION-1.$distro_arch.rpm"
+nfpm package -f "$work/nfpm.yaml" -p archlinux -t "$output/orbit-$ORBIT_VERSION-1-$distro_arch.pkg.tar.zst"

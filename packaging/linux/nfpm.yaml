@@ -3,7 +3,7 @@ arch: ${ORBIT_ARCH}
 platform: linux
 version: ${ORBIT_VERSION}
 release: "1"
-maintainer: Orbit <https://github.com/vinnymac/orbit-releases/issues>
+maintainer: Orbit <vinnymac@users.noreply.github.com>
 description: Host or join a private Orbit video call.
 homepage: https://orbit.vinnymac.dev/
 section: net
