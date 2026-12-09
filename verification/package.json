@@ -1,0 +1,7 @@
+{
+  "name": "orbit-wan-verification",
+  "private": true,
+  "dependencies": {
+    "playwright-core": "1.65.2"
+  }
+}

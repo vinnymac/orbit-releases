@@ -1,0 +1,31 @@
+name: Check public call media
+on:
+  workflow_dispatch:
+    inputs:
+      relay:
+        type: choice
+        required: true
+        options: [udp, tls]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wan-media
+  cancel-in-progress: false
+
+jobs:
+  call:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: npm ci --prefix verification --ignore-scripts --no-audit --no-fund
+      - name: Join isolated room and measure both media directions
+        env:
+          ORBIT_WAN_INVITE: ${{ secrets.ORBIT_WAN_TEST_INVITE }}
+          ORBIT_WAN_RELAY: ${{ inputs.relay }}
+        run: node verification/wan-peer.cjs
