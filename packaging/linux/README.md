@@ -1,0 +1,35 @@
+# Install Orbit on Linux
+
+Choose x64 for a 64-bit Intel or AMD system and ARM64 for a 64-bit Arm system. The native packages and portable archive require glibc 2.39 or newer. [Download the packages](https://orbit.vinnymac.dev/#downloads)
+
+| Distribution | Download | Install the file you downloaded |
+| --- | --- | --- |
+| Ubuntu 24.04 or newer, Debian 13 or newer | Debian package | `sudo apt install ./orbit_<version>-1_<arch>.deb` |
+| Fedora | RPM | `sudo dnf install ./orbit-<version>-1.<arch>.rpm` |
+| Arch Linux and Arch Linux ARM | Pacman package | `sudo pacman -U ./orbit-<version>-1-<arch>.pkg.tar.zst` |
+| Gentoo with glibc | Portage overlay | Extract the overlay and follow the steps below. |
+| Flatpak | Single-file bundle | [Install the runtime and bundle](../../README.md#linux-flatpak-beta). |
+| Other glibc distributions | Portable archive | Extract the archive and run `./Orbit` from the extracted folder. |
+
+The native packages add an Orbit launcher and register the `orbit://` handler. Install subsequent native package versions through the same package manager. The portable archive uses the host's GTK, NSS, ALSA, XKB, and Vulkan libraries.
+
+## Gentoo
+
+Extract the archive into `/var/db/repos` so it creates `/var/db/repos/orbit-overlay`. Register it with Portage in `/etc/portage/repos.conf/orbit.conf`.
+
+```ini
+[orbit]
+location = /var/db/repos/orbit-overlay
+masters = gentoo
+auto-sync = no
+```
+
+The overlay contains a binary ebuild and hashes for both Orbit archives. Accept the `~amd64` or `~arm64` keyword for `net-im/orbit-bin` on your host and install it with `sudo emerge --ask net-im/orbit-bin`.
+
+## How the release is built
+
+The private Orbit build or a trusted maintainer machine compiles the desktop application. The public draft receives the binaries intended for distribution and the signed checksum manifest. **Package Linux releases** runs on GitHub-hosted runners when dispatched with the draft tag. It checks the signature and hashes before extracting the Linux inputs. Packaging jobs have read-only repository access. Separate jobs read the draft and attach the results. The publisher signs the complete checksum manifest before promoting the draft. The workflow’s optional publish input performs this step when the protected `release-signing` environment has an `ORBIT_UPDATE_SIGNING_KEY`. The private build can dispatch packaging after signing the draft. A maintainer can also dispatch it directly after uploading local builds.
+
+If moving compilation to this repository, use a GitHub App installed only on the private source repository with **Contents: read**. Mint a short-lived installation token inside an environment restricted to the trusted workflow branch. Check out the approved private commit with credential persistence disabled. Watch for private source appearing in public logs, uploaded artifacts, caches, and debug output. Keep the release-signing key in a separate protected environment and provide it only to the manifest-signing job. Fork workflows do not participate in the release.
+
+Flatpak bundles use the supplied Freedesktop runtime and launch through X11 or XWayland. Orbit’s portable updater is disabled inside Flatpak. Install the next signed bundle through Flatpak to upgrade.
