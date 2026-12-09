@@ -4,11 +4,11 @@ Private team calls on your LAN or VPN. Host a room, send the invite, and join fr
 
 ## Downloads
 
-[Download Orbit v0.1.0 beta](https://orbit.vinnymac.dev/) or read the [release notes](https://github.com/vinnymac/orbit-releases/releases/tag/v0.1.0).
+[Download Orbit v0.1.1 beta](https://orbit.vinnymac.dev/) or read the [release notes](https://github.com/vinnymac/orbit-releases/releases/tag/v0.1.1).
 
 - **macOS** · Download the ZIP for your Mac (arm64 for Apple silicon, x64 for Intel). Unzip it and move Orbit.app to Applications.
 - **Windows** · Extract the x64 ZIP and run `Orbit.exe`.
-- **Linux** · Extract the x64 tarball and run `./Orbit` from the extracted directory.
+- **Linux** · Extract the x64 or ARM64 tarball and run `./Orbit` from the extracted directory.
 
 ## Linux Flatpak beta
 
