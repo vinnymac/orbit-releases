@@ -36,14 +36,14 @@ install -m 644 orbit-apk-v1.rsa.pub /etc/apk/keys/orbit-apk-v1.rsa.pub
 grep -qxF '@testing https://dl-cdn.alpinelinux.org/alpine/edge/testing' /etc/apk/repositories ||
     printf '%s\n' '@testing https://dl-cdn.alpinelinux.org/alpine/edge/testing' >> /etc/apk/repositories
 apk update
-apk add 'electron@testing=42.11.18-r0' "./orbit-0.1.1-r0.$(uname -m).apk"
+apk add 'electron@testing=42.11.18-r0' "./orbit-0.1.2-r0.$(uname -m).apk"
 ```
 
 The APKs use Alpine Edge's Electron 42.11.18-r0. When Edge rotates that version out of its index, installation requires a compatible Orbit APK built against the newer Electron package or a snapshot of the tested signed dependencies.
 
 ## How the release is built
 
-The private Orbit build or a trusted maintainer machine compiles the desktop application. The public draft receives the binaries intended for distribution and the signed checksum manifest. **Package Linux releases** runs on GitHub-hosted runners when dispatched with the draft tag. It checks the signature and hashes before extracting the Linux inputs. Packaging jobs have read-only repository access. Separate jobs read the draft and attach the results. The publisher signs the complete checksum manifest before promoting the draft. The Alpine packages contain native musl helpers and are built on trusted machines. Their APK signatures and the APK public key are covered by the input manifest. The workflow’s optional publish input performs this step when the protected `release-signing` environment has an `ORBIT_UPDATE_SIGNING_KEY`. The private build can dispatch packaging after signing the draft. A maintainer can also dispatch it directly after uploading local builds.
+The private Orbit build or a trusted maintainer machine compiles the desktop application. Public Actions build the macOS DMGs and Windows Setup from the same signed portable inputs. The public draft receives the binaries intended for distribution and the signed checksum manifest. **Package Orbit releases** runs on GitHub-hosted runners when dispatched with the draft tag. It checks the signature and hashes before extracting the Linux inputs. Packaging jobs have read-only repository access. Separate jobs read the draft and attach the results. The publisher signs the complete checksum manifest before promoting the draft. The Alpine packages contain native musl helpers and are built on trusted machines. Their APK signatures and the APK public key are covered by the input manifest. The workflow’s optional publish input performs this step when the protected `release-signing` environment has an `ORBIT_UPDATE_SIGNING_KEY`. The private build can dispatch packaging after signing the draft. A maintainer can also dispatch it directly after uploading local builds.
 
 If moving compilation to this repository, use a GitHub App installed only on the private source repository with **Contents: read**. Mint a short-lived installation token inside an environment restricted to the trusted workflow branch. Check out the approved private commit with credential persistence disabled. Watch for private source appearing in public logs, uploaded artifacts, caches, and debug output. Keep the release-signing key in a separate protected environment and provide it only to the manifest-signing job. Fork workflows do not participate in the release.
 

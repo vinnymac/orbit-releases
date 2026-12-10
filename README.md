@@ -4,10 +4,10 @@ Private team calls on your LAN or VPN. Host a room, send the invite, and join fr
 
 ## Downloads
 
-[Download Orbit v0.1.1 beta](https://orbit.vinnymac.dev/) or read the [release notes](https://github.com/vinnymac/orbit-releases/releases/tag/v0.1.1).
+[Download Orbit v0.1.2 beta](https://orbit.vinnymac.dev/) or read the [release notes](https://github.com/vinnymac/orbit-releases/releases/tag/v0.1.2).
 
-- **macOS** · Download the ZIP for your Mac (arm64 for Apple silicon, x64 for Intel). Unzip it and move Orbit.app to Applications.
-- **Windows** · Extract the x64 ZIP and run `Orbit.exe`.
+- **macOS**. Choose the Apple silicon or Intel DMG. Open it and drag Orbit to Applications.
+- **Windows x64**. Run Orbit Setup. It installs for your Windows account and adds a Start menu shortcut and an uninstall entry.
 - **Linux** · Choose a Debian/Ubuntu, Fedora, Arch, Gentoo, Alpine Edge, or Flatpak package. A portable archive is available for glibc distributions. [Install commands and requirements](packaging/linux/README.md)
 
 ## Linux Flatpak beta
@@ -17,7 +17,7 @@ The Linux packaging workflow builds a single-file bundle on each native architec
 For a release that includes Flatpak bundles, download the one matching `uname -m`. From the download directory, install the runtime and bundle for your user. To upgrade, install the newer bundle the same way.
 
 ```sh
-version=0.1.1
+version=0.1.2
 flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak --user install flathub org.freedesktop.Platform//26.08
 flatpak --user install --bundle "Orbit-$version-$(uname -m).flatpak"
