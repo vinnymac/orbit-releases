@@ -13,6 +13,7 @@ const desktop = [
   'Orbit-macOS-arm64.zip', 'Orbit-macOS-x64.zip',
 ];
 const distro = [
+  `Orbit-${version}-x86_64.flatpak`, `Orbit-${version}-aarch64.flatpak`,
   `Orbit-Gentoo-${version}.tar.gz`,
   `orbit_${version}-1_amd64.deb`, `orbit_${version}-1_arm64.deb`,
   `orbit-${version}-1.x86_64.rpm`, `orbit-${version}-1.aarch64.rpm`,

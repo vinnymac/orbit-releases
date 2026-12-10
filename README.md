@@ -9,3 +9,26 @@ Private team calls on your LAN or VPN. Host a room, send the invite, and join fr
 - **macOS** · Download the ZIP for your Mac (arm64 for Apple silicon, x64 for Intel). Unzip it and move Orbit.app to Applications.
 - **Windows** · Extract the x64 ZIP and run `Orbit.exe`.
 - **Linux** · Extract the x64 tarball and run `./Orbit` from the extracted directory.
+
+## Linux Flatpak beta
+
+The Linux packaging workflow builds a single-file bundle on each native architecture. It verifies the portable archive against the signed release manifest, packages it with the pinned Electron2 BaseApp and Zypak, and stages both bundle digests for the final signed manifest. The beta uses X11 or XWayland, PulseAudio or PipeWire-Pulse for audio, device access for cameras and graphics, and network access for calls and hosting.
+
+For a release that includes Flatpak bundles, download the one matching `uname -m`. From the download directory, install the runtime and bundle for your user. To upgrade, install the newer bundle the same way.
+
+```sh
+version=0.1.1
+flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak --user install flathub org.freedesktop.Platform//26.08
+flatpak --user install --bundle "Orbit-$version-$(uname -m).flatpak"
+flatpak run dev.vinnymac.orbit
+```
+
+To smoke-test the installed bundle, quit any running Orbit instance, then run the following commands. The geometry check prints native window bounds. The launcher uses synthetic audio and video inputs. Host a test room, enable the camera and microphone, and join from a second test peer to check media in both directions.
+
+```sh
+flatpak --user info --show-permissions dev.vinnymac.orbit
+flatpak run --command=/app/opt/orbit/resources/native/orbit-native dev.vinnymac.orbit \
+  --floating-bounds 0 0 1280 800
+flatpak run dev.vinnymac.orbit --use-fake-device-for-media-stream --use-fake-ui-for-media-stream
+```
