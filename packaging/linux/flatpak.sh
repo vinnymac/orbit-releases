@@ -34,7 +34,7 @@ sed -i "s|^sdk=org.freedesktop.Platform/|sdk=org.freedesktop.Sdk/|" "$stage/meta
 
 payload="$stage/files/opt"
 mkdir -p "$payload" "$stage/files/bin" "$stage/files/share/applications" \
-  "$stage/files/share/icons/hicolor/scalable/apps"
+  "$stage/files/share/icons/hicolor/512x512/apps"
 python3 - "$input/$archive" "$payload" <<'PY'
 import sys
 import tarfile
@@ -53,8 +53,8 @@ SH
 chmod 755 "$stage/files/bin/orbit"
 sed 's|^Exec=.*|Exec=orbit -- %u|' orbit.desktop \
   > "$stage/files/share/applications/$id.desktop"
-install -m644 ../../docs/icon.svg \
-  "$stage/files/share/icons/hicolor/scalable/apps/$id.svg"
+install -m644 ../../docs/icons/orbit-512.png \
+  "$stage/files/share/icons/hicolor/512x512/apps/$id.png"
 flatpak build-finish --command=orbit --share=network --share=ipc \
   --socket=x11 --socket=pulseaudio --device=all "$stage"
 flatpak build-export "$work/repo" "$stage" stable
