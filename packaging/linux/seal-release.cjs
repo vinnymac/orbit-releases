@@ -8,9 +8,14 @@ const { join } = require('node:path');
 const [tag, metadataPath, input, output] = process.argv.slice(2);
 assert.match(tag, /^v(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/);
 const version = tag.slice(1);
-const desktop = [
+const portable = [
   'Orbit-Linux-arm64.tar.gz', 'Orbit-Linux-x64.tar.gz', 'Orbit-Windows-x64.zip',
   'Orbit-macOS-arm64.zip', 'Orbit-macOS-x64.zip',
+];
+const alpine = [
+  `orbit-${version}-r0.aarch64.apk`,
+  `orbit-${version}-r0.x86_64.apk`,
+  'orbit-apk-v1.rsa.pub',
 ];
 const distro = [
   `Orbit-${version}-x86_64.flatpak`, `Orbit-${version}-aarch64.flatpak`,
@@ -23,10 +28,6 @@ const release = JSON.parse(readFileSync(metadataPath, 'utf8'));
 assert.equal(release.tag_name, tag);
 assert.equal(release.draft, true);
 assert.equal(release.prerelease, true);
-assert.deepEqual(
-  release.assets.map(asset => asset.name).sort(),
-  [...desktop, ...distro, 'SHA256SUMS', 'SHA256SUMS.sig'].sort(),
-);
 
 const key = '-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA7vO48gbgw43aJxFz+Hzkfql6LdkRGQIkSkSIYW3ca74=\n-----END PUBLIC KEY-----';
 const prefix = Buffer.from('orbit-release-v1\n' + tag + '\n');
@@ -35,14 +36,22 @@ const signature = Buffer.from(readFileSync(join(input, 'SHA256SUMS.sig'), 'ascii
 assert(original.length <= 8192);
 assert(verify(null, Buffer.concat([prefix, original]), key, signature), 'Invalid input manifest');
 const entries = original.toString('ascii').trimEnd().split('\n');
+const baseAssets = [...portable];
+if (alpine.some(name => entries.some(entry => entry.slice(66) === name))) {
+  baseAssets.push(...alpine);
+}
+assert.deepEqual(
+  release.assets.map(asset => asset.name).sort(),
+  [...baseAssets, ...distro, 'SHA256SUMS', 'SHA256SUMS.sig'].sort(),
+);
 const packageDigests = JSON.parse(process.env.ORBIT_PACKAGE_DIGESTS);
 assert.deepEqual(Object.keys(packageDigests).sort(), [...distro].sort());
-const lines = [...desktop, ...distro].sort().map(name => {
+const lines = [...baseAssets, ...distro].sort().map(name => {
   const asset = release.assets.find(item => item.name === name);
   assert.equal(asset.state, 'uploaded', name);
   assert.match(asset.digest, /^sha256:[0-9a-f]{64}$/, name);
   const line = asset.digest.slice(7) + '  ' + name;
-  if (desktop.includes(name)) {
+  if (baseAssets.includes(name)) {
     assert.deepEqual(entries.filter(entry => entry.slice(66) === name), [line], name);
   } else {
     assert.equal(packageDigests[name], asset.digest, name);

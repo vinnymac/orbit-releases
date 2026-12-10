@@ -12,6 +12,8 @@ contents:
   - src: ${ORBIT_PAYLOAD}
     dst: /opt/orbit
     type: tree
+  - src: managed-install
+    dst: /opt/orbit/resources/managed-install
   - src: /opt/orbit/Orbit
     dst: /usr/bin/orbit
     type: symlink

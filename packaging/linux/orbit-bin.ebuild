@@ -36,6 +36,8 @@ src_unpack() {
 src_install() {
     dodir /opt/orbit
     cp -pR . "${ED}/opt/orbit" || die
+    insinto /opt/orbit/resources
+    doins "${FILESDIR}/managed-install"
     dosym ../../opt/orbit/Orbit /usr/bin/orbit
 
     insinto /usr/share/applications
