@@ -8,6 +8,7 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 VIProductVersion "${VERSION}.0"
 VIAddVersionKey "ProductName" "Orbit"
+VIAddVersionKey "LegalCopyright" "Copyright (c) Orbit contributors"
 VIAddVersionKey "FileDescription" "Orbit Setup"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
