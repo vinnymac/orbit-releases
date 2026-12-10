@@ -36,7 +36,7 @@ install -m 644 orbit-apk-v1.rsa.pub /etc/apk/keys/orbit-apk-v1.rsa.pub
 grep -qxF '@testing https://dl-cdn.alpinelinux.org/alpine/edge/testing' /etc/apk/repositories ||
     printf '%s\n' '@testing https://dl-cdn.alpinelinux.org/alpine/edge/testing' >> /etc/apk/repositories
 apk update
-apk add 'electron@testing=42.11.18-r0' "./orbit-0.1.2-r0.$(uname -m).apk"
+apk add 'electron@testing=42.11.18-r0' "./orbit-0.1.3-r0.$(uname -m).apk"
 ```
 
 The APKs use Alpine Edge's Electron 42.11.18-r0. When Edge rotates that version out of its index, installation requires a compatible Orbit APK built against the newer Electron package or a snapshot of the tested signed dependencies.
