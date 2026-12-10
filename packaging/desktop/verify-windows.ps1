@@ -44,9 +44,10 @@ Set-Content $sentinel 'keep this profile'
 Invoke-Setup $Installer
 if (!(Test-Path $sentinel)) { throw 'Reinstall removed the user profile' }
 $uninstaller = Join-Path $root 'Uninstall.exe'
-$remove = Start-Process $uninstaller -ArgumentList @('/S', '_?=' + $root) -PassThru
-if (!$remove.WaitForExit(120000) -or $remove.ExitCode -ne 0) { throw 'Uninstall failed' }
-if ((Test-Path $exe) -or (Test-Path $shortcut) -or (Test-Path $uninstall) -or (Test-Path $protocol)) {
+# NSIS runs the uninstall from a temporary child so it can remove Uninstall.exe.
+$remove = Start-Process $uninstaller -ArgumentList '/S' -Wait -PassThru
+if ($remove.ExitCode -ne 0) { throw "Uninstaller launcher exited with code $($remove.ExitCode)" }
+if ((Test-Path $root) -or (Test-Path $shortcut) -or (Test-Path $uninstall) -or (Test-Path $protocol)) {
     throw 'Uninstall left Orbit program files or registrations'
 }
 if ((Get-Content $sentinel) -ne 'keep this profile') { throw 'Uninstall changed the user profile' }
