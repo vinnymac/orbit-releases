@@ -8,7 +8,7 @@ Private team calls on your LAN or VPN. Host a room, send the invite, and join fr
 
 - **macOS** · Download the ZIP for your Mac (arm64 for Apple silicon, x64 for Intel). Unzip it and move Orbit.app to Applications.
 - **Windows** · Extract the x64 ZIP and run `Orbit.exe`.
-- **Linux** · Choose a Debian/Ubuntu, Fedora, or Arch package for x64 or ARM64. For other glibc distributions, use the portable archive. [Install commands and requirements](packaging/linux/README.md)
+- **Linux** · Choose a Debian/Ubuntu, Fedora, Arch, Gentoo, or Flatpak package. A portable archive is available for glibc distributions. [Install commands and requirements](packaging/linux/README.md)
 
 ## Linux Flatpak beta
 
