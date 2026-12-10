@@ -1,11 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="660" height="400" viewBox="0 0 660 400">
   <defs>
-    <linearGradient id="background" x1="0" x2="1" y2="1">
+    <linearGradient id="background" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop stop-color="#f5f0ff"/>
       <stop offset="1" stop-color="#edf4ff"/>
     </linearGradient>
   </defs>
-  <path fill="url(#background)" d="M0 0h660v400H0z"/>
+  <rect width="660" height="400" fill="url(#background)"/>
   <path fill="none" stroke="#7056af" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"
     d="M296 181h65m-17-16 17 16-17 16"/>
+  <text x="330" y="327" fill="#30254b" text-anchor="middle" font-family="Helvetica"
+    font-size="18">Drag Orbit to Applications</text>
 </svg>
