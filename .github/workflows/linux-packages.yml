@@ -1,4 +1,4 @@
-name: Package Linux releases
+name: Package Orbit releases
 on:
   workflow_dispatch:
     inputs:
@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: linux-packages-${{ inputs.tag || github.event.client_payload.tag }}
+  group: orbit-packages-${{ inputs.tag || github.event.client_payload.tag }}
   cancel-in-progress: false
 
 env:
@@ -39,11 +39,88 @@ jobs:
           gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft | grep -qx true
           gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir inputs \
             --pattern Orbit-Linux-x64.tar.gz --pattern Orbit-Linux-arm64.tar.gz \
+            --pattern Orbit-macOS-arm64.zip --pattern Orbit-macOS-x64.zip --pattern Orbit-Windows-x64.zip \
             --pattern SHA256SUMS --pattern SHA256SUMS.sig
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: signed-linux-inputs
-          path: inputs/
+          path: |
+            inputs/Orbit-Linux-*.tar.gz
+            inputs/SHA256SUMS
+            inputs/SHA256SUMS.sig
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: signed-installer-inputs
+          path: |
+            inputs/Orbit-macOS-*.zip
+            inputs/Orbit-Windows-*.zip
+            inputs/SHA256SUMS
+            inputs/SHA256SUMS.sig
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  macos-installer:
+    needs: fetch
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+          - arch: x64
+            runner: macos-15-intel
+    env:
+      ORBIT_ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: signed-installer-inputs
+          path: inputs
+      - name: Build and mount the drag-to-Applications image
+        run: |
+          python3 -m venv "$RUNNER_TEMP/dmg-tools"
+          source "$RUNNER_TEMP/dmg-tools/bin/activate"
+          python3 -m pip install dmgbuild==1.6.7
+          packaging/desktop/macos.sh "$RELEASE_TAG" "$ORBIT_ARCH" inputs packages
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: orbit-packages-macos-${{ matrix.arch }}
+          path: packages/
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  windows-installer:
+    needs: fetch
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: signed-installer-inputs
+          path: inputs
+      - name: Build, install, launch, reinstall and uninstall Orbit
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}/NSIS/makensis.exe")) {
+            choco install nsis --version=3.11 --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          ./packaging/desktop/windows.ps1 -Tag $env:RELEASE_TAG -InputDirectory inputs -OutputDirectory packages
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: orbit-packages-windows
+          path: packages/
           compression-level: 0
           retention-days: 1
           if-no-files-found: error
@@ -97,7 +174,7 @@ jobs:
           done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: linux-packages-${{ matrix.arch }}
+          name: orbit-packages-${{ matrix.arch }}
           path: packages/
           compression-level: 0
           retention-days: 1
@@ -132,7 +209,7 @@ jobs:
         run: packaging/linux/flatpak.sh "$RELEASE_TAG" "$ORBIT_ARCH" inputs packages
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: linux-packages-flatpak-${{ matrix.arch }}
+          name: orbit-packages-flatpak-${{ matrix.arch }}
           path: packages/
           compression-level: 0
           retention-days: 1
@@ -153,13 +230,13 @@ jobs:
         run: packaging/linux/gentoo.sh "$RELEASE_TAG" inputs packages
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: linux-packages-gentoo
+          name: orbit-packages-gentoo
           path: packages/
           retention-days: 1
           if-no-files-found: error
 
   stage:
-    needs: [package, gentoo, flatpak]
+    needs: [package, gentoo, flatpak, macos-installer, windows-installer]
     outputs:
       digests: ${{ steps.attach.outputs.digests }}
     runs-on: ubuntu-24.04
@@ -168,7 +245,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          pattern: linux-packages-*
+          pattern: orbit-packages-*
           path: packages
           merge-multiple: true
       - name: Attach packages to the existing draft
@@ -181,6 +258,7 @@ jobs:
           gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft | grep -qx true
           version=${RELEASE_TAG#v}
           assets=(
+            "Orbit-macOS-arm64.dmg" "Orbit-macOS-x64.dmg" "Orbit-Windows-x64-Setup.exe"
             "orbit_${version}-1_amd64.deb" "orbit_${version}-1_arm64.deb"
             "orbit-$version-1.x86_64.rpm" "orbit-$version-1.aarch64.rpm"
             "orbit-$version-1-x86_64.pkg.tar.zst" "orbit-$version-1-aarch64.pkg.tar.zst"

@@ -17,7 +17,8 @@ const alpine = [
   `orbit-${version}-r0.x86_64.apk`,
   'orbit-apk-v1.rsa.pub',
 ];
-const distro = [
+const packages = [
+  'Orbit-macOS-arm64.dmg', 'Orbit-macOS-x64.dmg', 'Orbit-Windows-x64-Setup.exe',
   `Orbit-${version}-x86_64.flatpak`, `Orbit-${version}-aarch64.flatpak`,
   `Orbit-Gentoo-${version}.tar.gz`,
   `orbit_${version}-1_amd64.deb`, `orbit_${version}-1_arm64.deb`,
@@ -42,11 +43,11 @@ if (alpine.some(name => entries.some(entry => entry.slice(66) === name))) {
 }
 assert.deepEqual(
   release.assets.map(asset => asset.name).sort(),
-  [...baseAssets, ...distro, 'SHA256SUMS', 'SHA256SUMS.sig'].sort(),
+  [...baseAssets, ...packages, 'SHA256SUMS', 'SHA256SUMS.sig'].sort(),
 );
 const packageDigests = JSON.parse(process.env.ORBIT_PACKAGE_DIGESTS);
-assert.deepEqual(Object.keys(packageDigests).sort(), [...distro].sort());
-const lines = [...baseAssets, ...distro].sort().map(name => {
+assert.deepEqual(Object.keys(packageDigests).sort(), [...packages].sort());
+const lines = [...baseAssets, ...packages].sort().map(name => {
   const asset = release.assets.find(item => item.name === name);
   assert.equal(asset.state, 'uploaded', name);
   assert.match(asset.digest, /^sha256:[0-9a-f]{64}$/, name);

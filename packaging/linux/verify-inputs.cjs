@@ -18,7 +18,7 @@ assert(verify(null, message, key, Buffer.from(signature, 'base64')), 'Invalid Or
 
 async function check() {
   for (const name of files) {
-    assert.match(name, /^Orbit-Linux-(x64|arm64)\.tar\.gz$/);
+    assert.match(name, /^Orbit-(?:Linux-(?:x64|arm64)\.tar\.gz|macOS-(?:x64|arm64)\.zip|Windows-x64\.zip)$/);
     const entries = manifest.toString('ascii').split('\n').filter(line => line.slice(66) === name);
     assert.equal(entries.length, 1);
     const hash = createHash('sha256');
