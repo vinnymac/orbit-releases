@@ -1,6 +1,6 @@
 # Orbit
 
-Private team calls on your LAN or VPN. Host a room, send the invite, and join from Orbit or a browser.
+Private team calls on your LAN or VPN. Host a Hangar, send the invite, and join from Orbit or a browser.
 
 ## Downloads
 
@@ -24,7 +24,7 @@ flatpak --user install --bundle "Orbit-$version-$(uname -m).flatpak"
 flatpak run dev.vinnymac.orbit
 ```
 
-To smoke-test the installed bundle, quit any running Orbit instance, then run the following commands. The geometry check prints native window bounds. The launcher uses synthetic audio and video inputs. Host a test room, enable the camera and microphone, and join from a second test peer to check media in both directions.
+To smoke-test the installed bundle, quit any running Orbit instance, then run the following commands. The geometry check prints native window bounds. The launcher uses synthetic audio and video inputs. Host a test Hangar, enable the camera and microphone, and join from a second test peer to check media in both directions.
 
 ```sh
 flatpak --user info --show-permissions dev.vinnymac.orbit
