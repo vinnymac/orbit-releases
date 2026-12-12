@@ -4,7 +4,7 @@ Private team calls on your LAN or VPN. Host a Hangar, send the invite, and join 
 
 ## Downloads
 
-[Download Orbit v0.1.4 beta](https://orbit.vinnymac.dev/) or read the [release notes](https://github.com/vinnymac/orbit-releases/releases/tag/v0.1.4).
+[Download Orbit v0.1.5 beta](https://orbit.vinnymac.dev/) or read the [release notes](https://github.com/vinnymac/orbit-releases/releases/tag/v0.1.5).
 
 - **macOS**. Choose the Apple silicon or Intel DMG. Open it and drag Orbit to Applications.
 - **Windows x64**. Run Orbit Setup. It installs for your Windows account and adds a Start menu shortcut and an uninstall entry.
@@ -17,7 +17,7 @@ The Linux packaging workflow builds a single-file bundle on each native architec
 For a release that includes Flatpak bundles, download the one matching `uname -m`. From the download directory, install the runtime and bundle for your user. To upgrade, install the newer bundle the same way.
 
 ```sh
-version=0.1.4
+version=0.1.5
 flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak --user install flathub org.freedesktop.Platform//26.08
 flatpak --user install --bundle "Orbit-$version-$(uname -m).flatpak"
