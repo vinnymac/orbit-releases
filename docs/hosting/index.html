@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#111018">
+  <meta name="description" content="Host an Orbit Satellite for people on your network, on a private tailnet, or anywhere with an invitation.">
+  <link rel="canonical" href="https://orbit.vinnymac.dev/hosting/">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/hosting/hosting.css">
+  <title>Remote hosting · Orbit</title>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header">
+    <div class="wrap nav">
+      <a class="brand" href="/" aria-label="Orbit home"><img src="/icon.svg" alt="" width="34" height="34">Orbit</a>
+      <nav aria-label="Main navigation"><a href="/join/">Join</a><a class="nav-download" href="/#downloads">Downloads</a></nav>
+    </div>
+  </header>
+  <main id="main" class="wrap hosting">
+    <h1>Remote hosting</h1>
+    <p class="hosting-intro">Your Satellite runs on your computer. Choose a connection based on where people are joining from and whether they need to return to the same address.</p>
+    <nav class="hosting-nav" aria-label="On this page">
+      <a href="#quick-start">Temporary address</a>
+      <a href="#tailscale">Private tailnet</a>
+      <a href="#stable-address">Stable public address</a>
+      <a href="#test-the-call">Test the call</a>
+    </nav>
+    <section id="quick-start" aria-labelledby="quick-start-title">
+      <h2 id="quick-start-title">A temporary address for a quick call</h2>
+      <p>In Orbit, open <strong>Host a Satellite</strong>. If <strong>Anyone with the link</strong> offers a temporary Cloudflare address, select it and start hosting. The temporary address works while the connection stays up. After restarting or getting a new address, share a fresh invitation.</p>
+      <p>Orbit initially chooses a private route if the temporary address is the only public option and no compatible media relay is configured. Guests on the same Wi-Fi or office network can use a private route directly.</p>
+    </section>
+    <section id="tailscale" aria-labelledby="tailscale-title">
+      <h2 id="tailscale-title">A private connection with Tailscale</h2>
+      <ol>
+        <li>Install Tailscale on the host and guest devices. Sign in and give guests access to the host through your tailnet. <a href="https://tailscale.com/download">Download Tailscale</a></li>
+        <li>In <strong>Host a Satellite → Customize</strong>, choose <strong>People on your tailnet</strong> and start hosting. If Orbit has yet to find Tailscale, choose <strong>Check again</strong>.</li>
+        <li>To give browsers a trusted HTTPS address, run <code>tailscale serve --bg http://127.0.0.1:8080</code> on the host, then reopen hosting settings and choose the Serve address under the same tailnet option. <a href="https://tailscale.com/docs/reference/tailscale-cli/serve">Tailscale Serve setup</a></li>
+      </ol>
+      <p>If guests need to reach the same address from outside your tailnet, enable Tailscale Funnel and choose <strong>Anyone with the link</strong>. <a href="https://tailscale.com/docs/reference/tailscale-cli/funnel">Tailscale Funnel setup</a></p>
+    </section>
+    <section id="stable-address" aria-labelledby="stable-address-title">
+      <h2 id="stable-address-title">A stable public address for a recurring group</h2>
+      <p>Use a named Cloudflare Tunnel if you already manage a domain with Cloudflare. Create a public hostname such as <code>meet.example.org</code>, run the connector on your Orbit computer, and route that hostname to <code>http://127.0.0.1:8080</code>. The service becomes reachable when Orbit starts hosting. <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/">Cloudflare Tunnel setup</a></p>
+      <p>With your own reverse proxy, use a dedicated hostname and a browser-trusted certificate. Forward the whole hostname to <code>http://127.0.0.1:8080</code> on the Orbit computer. Preserve the Origin header, allow WebSocket upgrades, and set the WebSocket idle timeout above 25 seconds.</p>
+      <p>In <strong>Host a Satellite → Customize</strong>, choose <strong>Anyone with the link</strong>, enter the HTTPS address, and select <strong>Start host</strong>. Orbit checks that the address reaches your host. Choose <strong>Save address</strong> to remember it before starting. An Orbit gateway appears as the public option when your administrator has provisioned one.</p>
+      <p>Invitations also require Orbit access. A Satellite invite grants access to all Hangars visible to members. A Hangar invite opens its named Hangar on acceptance, grants access to it if it is private, and grants the same Satellite membership.</p>
+    </section>
+    <section id="test-the-call" aria-labelledby="test-call-title">
+      <h2 id="test-call-title">Test the call from another network</h2>
+      <p>Open a fresh one-use invite, accept it, join, and check that both people can hear and see one another. The public route carries the invitation and call signaling. Orbit sends sound and video directly where possible, with a media relay available for restrictive networks when you configure one.</p>
+      <p>For browsers joining through a tunnel, enable a browser-compatible TURN relay. Orbit’s built-in relay can carry media through the same HTTPS hostname for desktop guests on a stable proxy route. To use Cloudflare Realtime TURN with browser and desktop guests, choose <strong>Cloudflare relay</strong> under <strong>Customize</strong> and add your own TURN key. <a href="https://developers.cloudflare.com/realtime/turn/generate-credentials/">Cloudflare TURN key setup</a></p>
+    </section>
+  </main>
+  <footer class="wrap footer"><a class="brand" href="/"><img src="/icon.svg" width="26" height="26" alt="">Orbit</a><a href="/#downloads">Get Orbit</a></footer>
+</body>
+</html>

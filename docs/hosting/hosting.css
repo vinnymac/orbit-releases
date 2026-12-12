@@ -1,0 +1,20 @@
+.hosting {
+  width: min(760px, calc(100% - clamp(40px, 11vw, 152px)));
+  padding-block: clamp(40px, 7vw, 84px);
+}
+.hosting h1 { font-size: clamp(42px, 8vw, 78px); }
+.hosting h2 { font-size: clamp(26px, 5vw, 40px); }
+.hosting p, .hosting ol { margin-block: 14px 0; color: var(--muted); }
+.hosting strong { color: var(--ink); }
+.hosting .hosting-intro { max-width: 54ch; font-size: clamp(17px, 2.5vw, 21px); }
+.hosting-nav { flex-wrap: wrap; gap: 12px 24px; margin-top: 24px; }
+.hosting a { color: var(--lilac); text-decoration: underline; text-underline-offset: .2em; }
+.hosting a:hover { color: var(--ink); }
+.hosting section {
+  margin-top: clamp(30px, 7vw, 54px);
+  padding-top: clamp(24px, 5vw, 38px);
+  border-top: 1px solid var(--line);
+}
+.hosting ol { padding-inline-start: 24px; }
+.hosting li + li { margin-top: 10px; }
+.hosting code { color: var(--ink); background: #292431; border-radius: 4px; padding: .12em .3em; overflow-wrap: anywhere; }
